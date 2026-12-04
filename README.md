@@ -1,6 +1,6 @@
-# Kebell Download
+# Kebell Download v4.3
 
-Download APK aman, cepat, dan gratis. Tampilan gelap + aksen hijau/neon,
+Download APK aman, cepat, dan gratis. Mode malam/terang + aksen hijau/neon,
 pencarian live, filter kategori, sortir, favorit, riwayat, perbandingan APK,
 dan panel admin tersembunyi yang lengkap.
 
@@ -18,6 +18,7 @@ kebell-download/
   js/security.js        escapeHTML, validasi URL, SHA-256, rate limit
   js/app.js             Logika publik (cari, filter, unduh, favorit, riwayat)
   js/admin.js           Logika admin (login, CRUD, export SQL, log)
+  js/theme.js           Mode malam/terang (sistem + localStorage, tanpa kedip)
   data/apps.json        Data awal: 12 APK contoh + 8 kategori
   database/schema.sql        MySQL / MariaDB (12 tabel, termasuk licenses + license_verifications)
   database/schema.sqlite.sql SQLite (setara)
@@ -29,7 +30,7 @@ kebell-download/
   php/integrity.json    Manifest hash SHA-256 file inti (dibuat distributor / saat aktivasi)
   php/backup.php        Backup database ke ZIP (sesi admin + CSRF, retensi 7 hari / 5 file)
   install.lock      (dibuat wizard saat instalasi selesai)
-  .htaccess  .cpanel.yml  CPANEL.md  FEATURES.md  SECURITY.md
+  .htaccess  .cpanel.yml  CPANEL.md  FEATURES.md  FIXES.md  SECURITY.md
   sitemap.xml  README.md
 ```
 
@@ -86,8 +87,10 @@ restore, reset data, ganti password, dan lihat log aktivitas + statistik.
    lisensi (opsional, trial 14 hari) → pengaturan situs → selesai.
 4. Hapus folder `install/` setelah selesai.
 
-Wizard menulis `php/config.php`, membuat `install.lock`, dan
-mengunci folder `install/`. Bila membuka situs sebelum instalasi,
+Wizard menulis `php/config.php`, membuat `install.lock` +
+`php/installed.lock`, memverifikasi penanda itu, dan mengunci
+folder `install/`. Setelah selesai, **Buka Website** langsung
+menampilkan situs (status instalasi tidak di-cache). Bila membuka situs sebelum instalasi,
 kamu otomatis diarahkan ke `/install/`. Lihat **`CPANEL.md`**
 (langkah demi langkah).
 
@@ -97,7 +100,8 @@ Lihat **`CPANEL.md`** dan **`database/README-database.md`**.
 Cara manual (tanpa wizard) tetap tersedia di `CPANEL.md`:
 import `database/schema.sql` lalu `database/seed.sql` via
 phpMyAdmin, salin `php/config.example.php` menjadi
-`php/config.php`, lalu buat file kosong `install.lock`.
+`php/config.php`, lalu buat file kosong `install.lock` dan
+`php/installed.lock`.
 
 Kalau MySQL belum dikonfigurasi, situs otomatis fallback ke
 `data/apps.json` + localStorage — tidak ada yang rusak.
@@ -105,7 +109,11 @@ Kalau MySQL belum dikonfigurasi, situs otomatis fallback ke
 ## Lisensi
 
 - Wizard langkah 5 (opsional): trial 14 hari (kunci dibuat lokal) atau
-  kunci resmi `KB1.…`. Kunci resmi diverifikasi di `php/license.php`:
+  kunci resmi ber-ID **KD** (`KD-XXXX-XXXX-XXXX-XXXX` dari
+generator, `KD.…` bertanda tangan, atau trial `KD-TRIAL-…`).
+Kunci lama `KB1.…`/`TRIAL-…` tetap diterima. Kunci terdaftar
+KD diverifikasi online ke server lisensi; kunci KD bertanda
+tangan diverifikasi di `php/license.php`:
   tanda tangan HMAC-SHA256 / Ed25519 dengan public key dari config,
   cek domain dan masa berlaku, cache hasil 6 jam.
 - Bila lisensi tidak valid: panel admin diblokir (403), situs publik
@@ -126,7 +134,7 @@ server lisensi** dan menyebar cek ke banyak tempat:
 │  (server user) │   {license_key, domain,        │  (generator,     │
 │                │    product, version}           │   pegang PRIVATE │
 │  php/license   │ ◀───────────────────────────── │   KEY — tidak    │
-│  .php          │   2. token KB2.* (6 jam,       │   ada di repo)   │
+│  .php          │   2. token KD2.* (6 jam,       │   ada di repo)   │
 │                │   terikat domain+product+      └──────────────────┘
 │  Token dipakai │   scope, ditandatangani server)
 │  untuk:        │
@@ -143,7 +151,8 @@ server lisensi** dan menyebar cek ke banyak tempat:
 
 Lapisan yang bekerja bersama:
 
-1. **Token kapabilitas 6 jam (KB2.*)** — kunci lisensi (`KB1.*`)
+1. **Token kapabilitas 6 jam (KD2.*)** — kunci lisensi KD
+   (token/kunci lama KB2/KB1 tetap diterima)
    hanya dipakai untuk mendapatkan token; semua fitur penting
    memakai token, bukan kunci. Token kedaluwarsa → fitur mati
    sampai server lisensi memberi token baru.

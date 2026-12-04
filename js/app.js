@@ -83,7 +83,7 @@
     // install/. Hanya bila API benar-benar menjawab; bila fetch gagal
     // (hosting statis / file lokal), tetap pakai fallback JSON.
     try {
-      fetch('php/api.php?action=status', { signal: AbortSignal.timeout(2000) })
+      fetch('php/api.php?action=status&_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(2000) })
         .then(function (r) { return r.json(); })
         .catch(function () { return null; })
         .then(function (d) {
@@ -92,7 +92,7 @@
         });
     } catch (e) { /* abaikan: mode statis tetap jalan */ }
     // Coba API server dulu, fallback ke JSON statis.
-    fetch('php/api.php?action=list', { signal: AbortSignal.timeout(2500) })
+    fetch('php/api.php?action=list&_=' + Date.now(), { cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(2500) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d && d.ok && Array.isArray(d.apps) && d.apps.length) {
@@ -244,7 +244,6 @@
     if (msg) { bar.textContent = msg; bar.style.display = ''; } else { bar.style.display = 'none'; }
   }
   function applyTheme() {
-    document.documentElement.setAttribute('data-theme', state.site.theme && state.site.theme.accent ? '' : '');
     var r = document.documentElement.style;
     if (state.site.theme) { r.setProperty('--accent', state.site.theme.accent); r.setProperty('--accent2', state.site.theme.accent2 || '#a3e635'); }
     var name = $('siteName'); if (name) name.textContent = state.site.name || 'Kebell Download';
@@ -252,9 +251,7 @@
     document.title = (state.site.name || 'Kebell Download') + ' — ' + (state.site.tagline || 'Download APK Aman, Cepat, dan Gratis');
   }
   function applyMode() {
-    var dark = document.body.classList.contains('dark');
-    var btn = $('themeToggle'); if (btn) btn.textContent = dark ? '☀️ Terang' : '🌙 Gelap';
-    try { localStorage.setItem('kebell_theme_v1', dark ? 'dark' : 'light'); } catch (e) {}
+    if (window.KebellTheme) window.KebellTheme.sync();
   }
 
   function renderAll() { applyTheme(); renderAnnouncement(); renderStats(); renderSections(); renderCategories(); renderList(); checkVersionUpdates(); }
@@ -266,7 +263,7 @@
     var bar = document.createElement('div');
     bar.id = 'licenseBanner';
     bar.setAttribute('role', 'alert');
-    bar.style.cssText = 'background:#450a0a;color:#fecaca;text-align:center;padding:10px 16px;font-size:.92rem';
+    bar.style.cssText = 'background:#450a0a;color:#fecaca;text-align:center;padding:10px 16px;font-size:.92rem;overflow-wrap:anywhere';
     bar.textContent = 'Lisensi tidak valid — ' + reason + ' ';
     var a = document.createElement('a');
     a.href = 'php/license.php'; a.textContent = 'Aktifkan lisensi';
@@ -491,8 +488,7 @@
     if (listBtn) listBtn.addEventListener('click', function () { state.view = 'list'; renderList(); });
     var more = $('loadMoreBtn');
     if (more) more.addEventListener('click', function () { state.page++; renderList(); });
-    var theme = $('themeToggle');
-    if (theme) theme.addEventListener('click', function () { document.body.classList.toggle('dark'); applyMode(); });
+    // Toggle mode malam/terang ditangani js/theme.js (header + admin).
     var saver = $('dataSaverToggle');
     if (saver) saver.addEventListener('click', function () {
       state.dataSaver = !state.dataSaver;
@@ -541,9 +537,6 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
-    var savedTheme = null;
-    try { savedTheme = localStorage.getItem('kebell_theme_v1'); } catch (e) {}
-    if (savedTheme === 'dark') document.body.classList.add('dark');
     applyMode();
     bind();
     loadData();

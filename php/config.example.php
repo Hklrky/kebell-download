@@ -11,7 +11,7 @@
  * Bila instalasi manual tetap diperlukan:
  *   1. Salin file ini menjadi php/config.php
  *   2. Isi 'installed' => true dan kredensial database di bawah
- *   3. Buat install.lock (file kosong) di root agar installer terkunci
+ *   3. Buat install.lock di root + php/installed.lock agar installer terkunci
  *
  * Urutan baca kredensial (bila memakai template ini):
  *   1. Environment (cPanel: SetEnv di .htaccess, atau panel hosting)

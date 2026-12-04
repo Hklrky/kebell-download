@@ -55,7 +55,7 @@ function kb_clean($v, int $max = 200): string
 function kb_is_installed(): bool
 {
     global $KB_ROOT;
-    if (is_file($KB_ROOT . '/install.lock')) {
+    if (is_file($KB_ROOT . '/install.lock') || is_file($KB_ROOT . '/php/installed.lock')) {
         return true;
     }
     $cfgFile = $KB_ROOT . '/php/config.php';
@@ -287,7 +287,7 @@ function kb_requirements(): array
     $checks[] = ['Ekstensi mbstring', extension_loaded('mbstring'), extension_loaded('mbstring') ? 'Tersedia' : 'Tidak ada — aktifkan di cPanel > Select PHP Version'];
     $checks[] = ['Ekstensi JSON (json)', extension_loaded('json'), extension_loaded('json') ? 'Tersedia' : 'Tidak ada'];
     $checks[] = ['Folder php/ bisa ditulis (untuk config.php)', is_writable($KB_ROOT . '/php'), is_writable($KB_ROOT . '/php') ? 'Bisa ditulis' : 'Tidak bisa ditulis — ubah hak akses folder php/ menjadi 755/775 di File Manager'];
-    $checks[] = ['Folder install/ bisa ditulis (untuk install.lock)', is_writable(__DIR__), is_writable(__DIR__) ? 'Bisa ditulis' : 'Tidak bisa ditulis — ubah hak akses folder install/ menjadi 755/775'];
+    $checks[] = ['Folder install/ bisa ditulis (untuk kunci installer)', is_writable(__DIR__), is_writable(__DIR__) ? 'Bisa ditulis' : 'Tidak bisa ditulis — ubah hak akses folder install/ menjadi 755/775'];
     $checks[] = ['Folder root bisa ditulis (untuk install.lock)', is_writable($KB_ROOT), is_writable($KB_ROOT) ? 'Bisa ditulis' : 'Tidak bisa ditulis — ubah hak akses public_html menjadi 755/775'];
     $checks[] = ['File database/schema.sql ditemukan', is_file($KB_ROOT . '/database/schema.sql'), is_file($KB_ROOT . '/database/schema.sql') ? 'Ditemukan' : 'Tidak ditemukan — pastikan semua file ter-upload'];
     $checks[] = ['File database/seed.sql ditemukan', is_file($KB_ROOT . '/database/seed.sql'), is_file($KB_ROOT . '/database/seed.sql') ? 'Ditemukan' : 'Tidak ditemukan — pastikan semua file ter-upload'];
@@ -325,24 +325,24 @@ function kb_header(string $title, int $step): void
         . '<style>'
         . ':root{--accent:#22c55e;--accent2:#a3e635;--bg:#020617;--surface:rgba(15,23,42,.82);--text:#f1f5f9;--muted:#94a3b8;--border:rgba(148,163,184,.25);--danger:#ef4444}'
         . '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(34,197,94,.28),transparent 60%),radial-gradient(700px 400px at -10% 10%,rgba(163,230,53,.16),transparent 55%),var(--bg);color:var(--text);line-height:1.55;min-height:100vh}'
-        . '.wrap{max-width:680px;margin:0 auto;padding:28px 16px 64px}'
+        . '.wrap{width:100%;max-width:680px;margin:0 auto;padding:28px 16px 64px}html,body{max-width:100%;overflow-x:hidden}img,canvas{max-width:100%;height:auto}'
         . '.logo{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}.logo span{color:var(--accent2)}'
-        . '.steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 10px}.step{flex:1;min-width:72px;text-align:center;padding:9px 4px;border:1px solid var(--border);border-radius:12px;font-size:.78rem;color:var(--muted);background:rgba(2,6,23,.5)}'
+        . '.steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 10px}.step{flex:1 1 72px;min-width:0;overflow-wrap:anywhere;text-align:center;padding:9px 4px;border:1px solid var(--border);border-radius:12px;font-size:.78rem;color:var(--muted);background:rgba(2,6,23,.5)}'
         . '.step.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120a;font-weight:800;border-color:transparent;box-shadow:0 4px 18px rgba(34,197,94,.35)}.step.done{border-color:var(--accent);color:var(--accent2)}'
         . '.progress{height:8px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;margin:0 0 20px}.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .3s}'
         . '.card{background:var(--surface);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}'
         . 'h1{font-size:1.45rem;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:1.1rem;margin:18px 0 6px}label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}'
-        . 'input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#020617;color:var(--text);font:inherit}'
+        . 'input,select{width:100%;max-width:100%;min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#020617;color:var(--text);font:inherit}'
         . 'input:focus{outline:2px solid var(--accent);border-color:transparent}'
         . 'input[type=checkbox],input[type=radio]{width:auto}'
-        . '.btn{display:inline-block;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120a;padding:13px 24px;border-radius:999px;font-weight:800;cursor:pointer;font:inherit;text-decoration:none;box-shadow:0 6px 20px rgba(34,197,94,.3)}'
+        . '.btn{display:inline-block;max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120a;padding:13px 24px;border-radius:999px;font-weight:800;cursor:pointer;font:inherit;text-decoration:none;box-shadow:0 6px 20px rgba(34,197,94,.3)}'
         . '.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}'
         . '.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);box-shadow:none}'
         . '.err{background:rgba(69,10,10,.85);border:1px solid var(--danger);color:#fecaca;padding:12px 14px;border-radius:12px;margin:12px 0}'
         . '.ok{background:rgba(5,46,22,.85);border:1px solid var(--accent);color:#bbf7d0;padding:12px 14px;border-radius:12px;margin:12px 0}'
-        . '.muted{color:var(--muted);font-size:.92rem}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--border);padding:8px 4px;text-align:left}'
+        . '.muted{color:var(--muted);font-size:.92rem}table{display:block;width:100%;max-width:100%;overflow-x:auto;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--border);padding:8px 4px;text-align:left;overflow-wrap:anywhere}code{overflow-wrap:anywhere}'
         . '.pass{color:var(--accent2);font-weight:700}.fail{color:#fca5a5;font-weight:700}code{background:#020617;padding:2px 6px;border-radius:6px}'
-        . '@media(max-width:560px){.card{padding:18px}.btn{width:100%;text-align:center;margin-bottom:8px}.btn-ghost{width:100%;text-align:center}}'
+        . '@media(max-width:560px){.wrap{padding:18px 10px 48px}.card{padding:18px}.btn{width:100%;text-align:center;margin-bottom:8px}.btn-ghost{width:100%;text-align:center}}'
         . '</style></head><body><div class="wrap">'
         . '<div class="logo">📦 Kebell <span>Download</span> <small style="color:var(--muted);font-weight:400">— Installer</small></div>'
         . '<div class="steps">';
@@ -372,8 +372,8 @@ if ($installed && empty($_GET['locked']) && !$justFinished && !$isLockPost) {
     kb_header('Sudah Terinstal', 7);
     echo '<div class="card"><h1>Sudah Terinstal</h1>'
         . '<p>Installer sudah terkunci.</p>'
-        . '<p class="muted">Instal ulang: hapus <code>install.lock</code> + <code>php/config.php</code> di File Manager, lalu buka lagi <code>/install/</code>.</p>'
-        . '<p><a class="btn" href="../">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p></div>';
+        . '<p class="muted">Instal ulang: hapus <code>install.lock</code> + <code>php/installed.lock</code> + <code>php/config.php</code> di File Manager, lalu buka lagi <code>/install/</code>.</p>'
+        . '<p><a class="btn" href="../?installed=1">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p></div>';
     kb_footer();
     exit;
 }
@@ -404,6 +404,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         @file_put_contents($KB_INSTALL_DIR . '/.htaccess', "# Kebell Download — installer dikunci.\n# Hapus file ini bila ingin menginstal ulang (bersama install.lock).\nRequire all denied\n");
         if (!is_file($KB_ROOT . '/install.lock')) {
             @file_put_contents($KB_ROOT . '/install.lock', 'Kebell Download terinstal. Hapus file ini untuk instal ulang.' . "\n");
+        }
+        if (!is_file($KB_ROOT . '/php/installed.lock')) {
+            @file_put_contents($KB_ROOT . '/php/installed.lock', 'Kebell Download terinstal. Hapus file ini untuk instal ulang.' . "\n");
         }
         header('Location: index.php?locked=1');
         exit;
@@ -616,21 +619,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // tetap dibaca sebagai fallback bila diisi).
         $serverUrl = kb_clean($_POST['license_server_url'] ?? $_POST['license_generator_url'] ?? 'https://bridge.bayarkuy.web.id', 500);
         $generatorUrl = $serverUrl;
-        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
         $license = null;
         if ($mode === 'key') {
             if ($key === '') {
                 $errors[] = 'Masukkan kunci lisensi, atau pilih "Pakai trial 14 hari".';
-            } elseif (!preg_match('/^(KB1\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+|TRIAL-[A-Za-z0-9\-]{8,64})$/', $key)) {
-                $errors[] = 'Format kunci lisensi tidak dikenal. Kunci resmi diawali KB1. (tiga bagian dipisah titik) atau TRIAL-...';
+            } elseif (!preg_match('/^(KD-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}|(KD|KB1)\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+|(KD-TRIAL|TRIAL)-[A-Za-z0-9\-]{8,64})$/', $key)) {
+                $errors[] = 'Format kunci lisensi tidak dikenal. Kunci resmi ber-ID KD: KD-XXXX-XXXX-XXXX-XXXX, KD.… atau KD-TRIAL-...';
             } else {
-                $license = ['key' => $key, 'status' => 'pending', 'expires_at' => null, 'trial' => str_starts_with($key, 'TRIAL-')];
+                $isTrialKey = (bool)preg_match('/^(KD-TRIAL|TRIAL)-/i', $key);
+                if ($isTrialKey || preg_match('/^KD-[A-Za-z0-9]{4}-/', $key)) {
+                    $key = strtoupper($key);
+                }
+                $license = ['key' => $key, 'status' => $isTrialKey ? 'trial' : 'pending', 'expires_at' => null, 'trial' => $isTrialKey];
             }
         } else {
             // Trial lokal 14 hari: kunci dibuat di server ini, tanpa
             // tanda tangan generator. php/license.php hanya memeriksa
             // masa berlakunya. Ganti dengan kunci resmi sebelum habis.
-            $trialKey = 'TRIAL-' . strtoupper(bin2hex(random_bytes(8)));
+            $trialKey = 'KD-TRIAL-' . strtoupper(bin2hex(random_bytes(8)));
             $license = ['key' => $trialKey, 'status' => 'trial', 'expires_at' => date('Y-m-d H:i:s', time() + 14 * 86400), 'trial' => true];
         }
         if ($generatorUrl !== '' && !filter_var($generatorUrl, FILTER_VALIDATE_URL)) {
@@ -751,8 +758,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Gagal menulis php/config.php. Periksa hak akses folder php/ (755/775).';
         } else {
             @chmod($cfgPath, 0600);
-            @file_put_contents($KB_ROOT . '/install.lock', 'Kebell Download terinstal pada ' . date('Y-m-d H:i:s') . ".\nHapus file ini dan php/config.php untuk instal ulang.\n");
-            @file_put_contents($KB_INSTALL_DIR . '/.htaccess', "# Kebell Download — installer dikunci.\n# Hapus file ini bila ingin menginstal ulang (bersama install.lock).\nRequire all denied\n");
+            if (function_exists('opcache_invalidate')) {
+                @opcache_invalidate($cfgPath, true);
+            }
+            $lockText = 'Kebell Download terinstal pada ' . date('Y-m-d H:i:s') . ".\nHapus install.lock, php/installed.lock, dan php/config.php untuk instal ulang.\n";
+            $rootLockOk = @file_put_contents($KB_ROOT . '/install.lock', $lockText) !== false && is_file($KB_ROOT . '/install.lock');
+            $phpLockOk = @file_put_contents($KB_ROOT . '/php/installed.lock', $lockText) !== false && is_file($KB_ROOT . '/php/installed.lock');
+            $htaccessOk = @file_put_contents($KB_INSTALL_DIR . '/.htaccess', "# Kebell Download — installer dikunci.\n# Hapus file ini bila ingin menginstal ulang (bersama install.lock).\nRequire all denied\n") !== false;
+            $configOk = is_file($cfgPath) && str_contains((string)@file_get_contents($cfgPath), "'installed' => true");
+            if (!$configOk || (!$rootLockOk && !$phpLockOk)) {
+                $errors[] = 'Config/penanda instalasi gagal ditulis. Periksa hak akses folder root dan php/ (755/775), lalu klik Selesaikan lagi.';
+            } elseif (!$htaccessOk) {
+                $session['notice'] = 'Instalasi selesai, tetapi install/.htaccess gagal dikunci. Hapus folder install/ di File Manager.';
+            }
+            if ($errors) {
+                // Jangan tampilkan halaman selesai bila penanda gagal:
+                // status situs harus benar-benar terinstal dulu.
+            } else {
             try {
                 $pdo = kb_pdo_connect($db, true);
                 $pdo->prepare('INSERT INTO activity_logs (admin_id, action, detail) VALUES (:a, \'install\', \'Instalasi wizard selesai\')')
@@ -765,6 +787,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             kb_rotate_csrf();
             header('Location: index.php?step=7&done=1');
             exit;
+            }
         }
     }
 }
@@ -884,8 +907,8 @@ if ($step === 1) {
     echo '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="5">'
         . '<p><label><input type="radio" name="license_mode" value="trial" checked> <strong>Trial 14 hari</strong> — kunci dibuat lokal, ganti sebelum habis.</label></p>'
-        . '<p><label><input type="radio" name="license_mode" value="key"> <strong>Punya kunci</strong> — tempel kunci resmi (KB1.… / TRIAL-…).</label></p>'
-        . '<label for="license_key">Kunci lisensi (bila memilih "Saya punya kunci")</label><input id="license_key" name="license_key" maxlength="500" placeholder="KB1.… atau TRIAL-…">'
+        . '<p><label><input type="radio" name="license_mode" value="key"> <strong>Punya kunci</strong> — tempel kunci resmi ber-ID KD (KD-XXXX-… / KD.…).</label></p>'
+        . '<label for="license_key">Kunci lisensi (bila memilih "Saya punya kunci")</label><input id="license_key" name="license_key" maxlength="500" placeholder="KD-XXXX-XXXX-XXXX-XXXX">'
         . '<label for="license_server_url">Server lisensi</label><input id="license_server_url" name="license_server_url" type="url" maxlength="500" value="https://bridge.bayarkuy.web.id">'
         . '<p><button class="btn" type="submit">Simpan Lisensi &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=4">← Kembali</a></p>'
         . '</form></div>';
@@ -918,7 +941,7 @@ if ($step === 1) {
     } else {
         echo '<div class="ok">Instalasi berhasil. Installer terkunci.</div>'
             . '<p>Situs <strong>' . kb_esc($site['site_name']) . '</strong>, database <strong>' . kb_esc($db['name']) . '</strong>, admin <strong>' . kb_esc($admin['username']) . '</strong>.</p>'
-            . '<p><a class="btn" href="../">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p>'
+            . '<p><a class="btn" href="../?installed=1">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p>'
             . '<h2>Kunci Installer</h2>'
             . '<p class="muted">Hapus folder <code>install/</code> di File Manager untuk keamanan maksimal.</p>'
             . '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="action" value="lock">'

@@ -8,7 +8,7 @@
  * Buka /install/ di browser untuk menjalankan wizard.
  *
  * Jangan edit manual bila wizard tersedia. Untuk instal ulang,
- * hapus install.lock dan file ini, lalu buka lagi /install/.
+ * hapus install.lock, php/installed.lock, dan file ini, lalu buka lagi /install/.
  */
 
 function kebell_config(): array

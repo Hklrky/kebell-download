@@ -171,8 +171,8 @@ CREATE TABLE IF NOT EXISTS announcements (
 CREATE INDEX IF NOT EXISTS idx_announcements_active ON announcements (is_active, created_at);
 
 -- licenses: kunci lisensi produk (lihat php/license.php).
--- Kunci resmi: KB1.<payload>.<tanda> (tanda HMAC-SHA256 / Ed25519).
--- Kunci trial: TRIAL-<hex>, hanya dicek masa berlakunya.
+-- Kunci resmi: KD-XXXX-... terdaftar atau KD.<payload>.<tanda>.
+-- Kunci trial: KD-TRIAL-<hex>, hanya dicek masa berlakunya.
 CREATE TABLE IF NOT EXISTS licenses (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   license_key      TEXT NOT NULL UNIQUE,

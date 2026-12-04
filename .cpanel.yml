@@ -2,11 +2,21 @@
 # File ini dipakai oleh fitur "Git Version Control" / deployment
 # di cPanel bila kamu menghubungkan repo Git. Kalau deploy manual
 # lewat File Manager, file ini boleh diabaikan.
+# PENTING: config hasil installer + penanda instalasi TIDAK boleh
+# tertimpa template repo, supaya web tidak kembali ke installer.
 ---
 deployment:
   tasks:
     - export DEPLOYPATH=/home/username/public_html/
-    - /bin/cp -r index.html css js data php database $DEPLOYPATH/
+    - if [ -f "$DEPLOYPATH/php/config.php" ]; then cp "$DEPLOYPATH/php/config.php" /tmp/kebell-config-backup.php; fi
+    - if [ -f "$DEPLOYPATH/install.lock" ]; then cp "$DEPLOYPATH/install.lock" /tmp/kebell-install-lock-backup; fi
+    - if [ -f "$DEPLOYPATH/php/installed.lock" ]; then cp "$DEPLOYPATH/php/installed.lock" /tmp/kebell-installed-lock-backup; fi
+    - if [ -f "$DEPLOYPATH/install/.htaccess" ]; then cp "$DEPLOYPATH/install/.htaccess" /tmp/kebell-install-htaccess-backup; fi
+    - /bin/cp -r index.html css js data php database install sitemap.xml $DEPLOYPATH/
     - /bin/cp .htaccess $DEPLOYPATH/
+    - if [ -f /tmp/kebell-config-backup.php ] && grep -q "'installed' => true" /tmp/kebell-config-backup.php; then cp /tmp/kebell-config-backup.php "$DEPLOYPATH/php/config.php"; fi
+    - if [ -f /tmp/kebell-install-lock-backup ]; then cp /tmp/kebell-install-lock-backup "$DEPLOYPATH/install.lock"; fi
+    - if [ -f /tmp/kebell-installed-lock-backup ]; then cp /tmp/kebell-installed-lock-backup "$DEPLOYPATH/php/installed.lock"; fi
+    - if [ -f /tmp/kebell-install-lock-backup ] && [ -f /tmp/kebell-install-htaccess-backup ]; then cp /tmp/kebell-install-htaccess-backup "$DEPLOYPATH/install/.htaccess"; fi
     - /bin/chmod 644 $DEPLOYPATH/index.html
     - /bin/chmod 755 $DEPLOYPATH/php

@@ -1,4 +1,4 @@
-# Keamanan — Kebell Download
+# Keamanan — Kebell Download v4.3
 
 ## Yang diterapkan di kode
 
@@ -50,7 +50,9 @@
   di installer, `kebell_admin_pdo_message()` di admin-api). Langkah 4
   installer juga idempotent (retry memperbarui admin yang sama, bukan
   duplikat) dan email admin opsional.
-- **Lisensi (`php/license.php`)**: kunci resmi `KB1.<data>.<tanda>`
+- **Lisensi (`php/license.php`)**: kunci terdaftar
+  `KD-XXXX-XXXX-XXXX-XXXX` diverifikasi online; kunci resmi
+  `KD.<data>.<tanda>` (KB1 lama tetap diterima)
   diverifikasi tanda tangannya (HMAC-SHA256 / Ed25519 dengan public
   key), domain, dan masa berlaku; hasil di-cache 6 jam. Panel admin
   diblokir (403) bila lisensi tidak valid; situs publik tetap tampil
@@ -70,8 +72,9 @@ Satu cek lisensi di satu file mudah dihapus. Karena itu Kebell
 memakai 8 lapisan sekaligus (arsitektur lengkap di `README.md`
 bagian "Arsitektur anti-crack"):
 
-1. **Token kapabilitas 6 jam (KB2.*)** dari server lisensi —
-   kunci (`KB1.*`) hanya untuk mendapatkan token; mutasi admin,
+1. **Token kapabilitas 6 jam (KD2.*)** dari server lisensi —
+   kunci KD hanya untuk mendapatkan token (KB2/KB1 lama tetap
+   diterima); mutasi admin,
    export server, dan unduhan butuh token yang masih berlaku.
 2. **Link unduh ditokenisasi** — URL asli tidak pernah ke browser;
    gateway `php/download.php` memeriksa token per-link (HMAC,

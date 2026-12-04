@@ -16,6 +16,7 @@ Options -Indexes
   RewriteRule ^php/config\.example\.php$ - [F,L]
   RewriteRule ^php/config\.local\.php$ - [F,L]
   RewriteRule ^install\.lock$ - [F,L]
+  RewriteRule ^php/installed\.lock$ - [F,L]
   RewriteRule ^\.cpanel\.yml$ - [F,L]
 
   # Redirect ke index.html untuk URL bersih (opsional)
@@ -44,6 +45,13 @@ Options -Indexes
   # header ini memperkuatnya di server (sesuaikan bila memakai
   # layanan QR eksternal api.qrserver.com).
   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com; font-src 'self'; connect-src 'self'; frame-ancestors 'self'"
+  # API PHP dinamis tidak boleh di-cache (status instalasi/lisensi
+  # harus selalu segar; cache lama membuat web balik ke installer).
+  <FilesMatch "\.php$">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </FilesMatch>
 </IfModule>
 
 # 5. Kompresi gzip (hemat data)
@@ -56,7 +64,7 @@ Options -Indexes
   ExpiresActive On
   ExpiresByType text/css "access plus 7 days"
   ExpiresByType application/javascript "access plus 7 days"
-  ExpiresByType application/json "access plus 1 hour"
+  # JSON API dinamis: jangan di-cache. File JSON statis tetap aman tanpa cache panjang.
   ExpiresByType image/png "access plus 30 days"
   ExpiresByType image/jpeg "access plus 30 days"
   ExpiresByType image/webp "access plus 30 days"

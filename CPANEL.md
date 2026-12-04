@@ -1,4 +1,4 @@
-# Deploy Kebell Download di cPanel (PHP + MySQL)
+# Deploy Kebell Download v4.3 di cPanel (PHP + MySQL)
 
 Website ini **murni cPanel**: PHP 8.0+ dan MySQL/MariaDB yang sudah
 tersedia di hampir semua hosting cPanel. **Tidak butuh Node.js.**
@@ -89,14 +89,20 @@ public_html/
      dengan peringatan.
    - **5. Lisensi (opsional)** — pilih **trial 14 hari** (kunci
      trial dibuat lokal di server) atau tempel **kunci lisensi
-     resmi** (format `KB1.…`). Boleh dilewati dengan trial.
+     resmi ber-ID KD** (`KD-XXXX-XXXX-XXXX-XXXX` dari generator
+     atau `KD.…`). Boleh dilewati dengan trial `KD-TRIAL-…`.
    - **6. Pengaturan situs** — nama web, tagline, URL situs,
      email kontak, dan pilihan izinkan pendaftaran.
    - **7. Selesai** — wizard menulis `php/config.php`, membuat
-     `install.lock`, dan mengunci folder `install/`. Tekan
-     **Buka Website** atau **Buka Admin**.
+     `install.lock` + `php/installed.lock`, memverifikasi
+     penanda instalasi, dan mengunci folder `install/`. Tekan
+     **Buka Website** — situs langsung tampil, bukan wizard lagi.
 3. Setelah selesai, **hapus folder `install/`** lewat File Manager.
    Ini langkah keamanan terpenting setelah instalasi.
+4. Saat update versi berikutnya, **jangan timpa** `php/config.php`
+   hasil installer, `install.lock`, dan `php/installed.lock`.
+   File template di repo berisi `'installed' => false`; menimpanya
+   membuat database tidak terhubung walau penanda instalasi ada.
 
 Catatan: bila kamu membuka `https://domain-kamu/` sebelum instalasi,
 situs otomatis mengarahkanmu ke `/install/` (dicek lewat
@@ -130,8 +136,12 @@ akun selama 5 menit. Sesi berakhir otomatis setelah 30 menit.
 ## Lisensi (trial 14 hari / kunci resmi)
 
 - **Wizard langkah 5**: pilih trial 14 hari (kunci dibuat lokal) atau
-  tempel kunci resmi `KB1.…`. Trial hanya dicek masa berlakunya.
-- **Kunci resmi** diverifikasi di `php/license.php`: tanda tangan
+  tempel kunci resmi ber-ID KD (`KD-XXXX-XXXX-XXXX-XXXX`
+  dari generator atau `KD.…`). Trial baru berformat
+  `KD-TRIAL-…`; kunci lama KB1/TRIAL tetap diterima.
+- **Kunci terdaftar KD-XXXX-…** diverifikasi online ke
+  `https://bridge.bayarkuy.web.id/verify.php`. **Kunci KD.…**
+  diverifikasi di `php/license.php`: tanda tangan
   HMAC-SHA256 / Ed25519 dengan public key (isi `license_public_key`
   di config — lihat `php/config.example.php`), cek domain
   (`$_SERVER['HTTP_HOST']`) dan masa berlaku, cache hasil 6 jam.
@@ -206,8 +216,8 @@ Kalau database belum diisi, situs tetap jalan:
 
 | Gejala | Periksa |
 | --- | --- |
-| Selalu diarahkan ke /install/ | Instalasi belum selesai, atau `install.lock` terhapus — selesaikan wizard, atau periksa `php/config.php` berisi `'installed' => true` |
-| "Sudah Terinstal" tapi ingin instal ulang | Hapus `install.lock` + `php/config.php`, hapus isi `install/.htaccess`, upload ulang folder `install/` dari repo |
+| Selalu diarahkan ke /install/ | Instalasi belum selesai, atau penanda terhapus/config tertimpa template — selesaikan wizard, atau periksa `install.lock`, `php/installed.lock`, dan `php/config.php` berisi `'installed' => true`. Status API v4.3 tidak di-cache; muat ulang dengan Ctrl+Shift+R bila browser lama masih menyimpan status |
+| "Sudah Terinstal" tapi ingin instal ulang | Hapus `install.lock` + `php/installed.lock` + `php/config.php`, hapus isi `install/.htaccess`, upload ulang folder `install/` dari repo |
 | Tes koneksi gagal: database belum ada | Buat database dulu di cPanel > MySQL Databases |
 | Tes koneksi gagal: Access denied | Username/password salah, atau user belum ditambahkan ke database (Add User to Database) |
 | Halaman putih / 500 | Error log cPanel → **Errors**; cek `php/config.php` |

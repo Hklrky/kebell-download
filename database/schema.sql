@@ -231,9 +231,9 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 
 -- ------------------------------------------------------------
 -- licenses: kunci lisensi produk (lihat php/license.php).
--- license_key unik: kunci resmi berformat KB1.<payload>.<tanda>
+-- license_key unik: kunci terdaftar KD-XXXX-... atau KD.<payload>.<tanda>
 -- (payload JSON base64url, tanda HMAC-SHA256 / Ed25519 dengan
--- public key di config), kunci trial berformat TRIAL-<hex> dan
+-- public key di config), kunci trial berformat KD-TRIAL-<hex> dan
 -- hanya dicek masa berlakunya (tanpa tanda tangan generator).
 -- status: trial | pending | active | expired | revoked.
 -- last_verified_at: verifikasi terakhir (cache hasil 6 jam ada

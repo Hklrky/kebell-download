@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com; font-src 'self'; connect-src 'self'; frame-ancestors 'self'">
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -35,7 +36,7 @@
       <button class="btn" id="historyBtn">🕘 Riwayat</button>
       <button class="btn" id="dataSaverToggle">📶 Hemat Data</button>
       <button class="btn" id="printBtn">🖨️ Cetak</button>
-      <button class="btn" id="themeToggle">🌙 Gelap</button>
+      <button class="btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Aktifkan mode malam"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><span>Mode Malam</span></button>
     </nav>
   </div>
 </header>
@@ -43,12 +44,12 @@
 <main>
   <section class="hero">
     <div class="container">
-      <p class="breadcrumb" id="breadcrumb"><a href="#" data-action="home" style="color:#bbf7d0">Beranda</a></p>
+      <p class="breadcrumb" id="breadcrumb"><a href="#" data-action="home" class="breadcrumb-home">Beranda</a></p>
       <h1>Download APK Aman,<br>Cepat, dan <span>Gratis</span>.</h1>
       <p id="heroText">Semua APK di sini sudah dicek manual: versi terbaru, ukuran jelas, rating asli, dan link unduh yang bisa kamu atur sendiri. Tanpa ribet, tanpa daftar.</p>
       <div class="hero-cta">
         <a class="btn btn-download" href="#appGrid">⬇ Jelajahi APK</a>
-        <a class="btn" href="#trending" style="color:#f0fdf4">🔥 Lihat Trending</a>
+        <a class="btn" href="#trending" >🔥 Lihat Trending</a>
       </div>
       <div class="stats" role="region" aria-label="Statistik situs">
         <div class="stat"><b id="statApps">0</b><span>Total APK</span></div>
@@ -213,7 +214,8 @@
   <div class="admin-wrap">
     <div class="admin-head">
       <h1>Panel Admin — Kebell Download</h1>
-      <div>
+      <div class="admin-head-actions">
+        <button class="btn theme-toggle" id="adminThemeToggle" type="button" aria-pressed="false" aria-label="Aktifkan mode malam"><span>Mode Malam</span></button>
         <button class="btn" id="adminLogout">Keluar</button>
         <button class="btn" id="adminClose">✕ Tutup</button>
       </div>
@@ -271,7 +273,7 @@
               <p><button class="btn btn-primary" id="adminAddBtn">+ Tambah APK</button>
               <button class="btn btn-danger" id="adminBulkDelete">Hapus Terpilih</button>
               <span id="adminSelectedCount">0 dipilih</span></p>
-              <div style="overflow-x:auto">
+              <div class="table-scroll">
               <table class="admin-table">
                 <thead><tr><th><span class="sr-only">Pilih</span></th><th>APK</th><th>Kategori</th><th>Unduhan</th><th>Dilihat</th><th>Rating</th><th>Status</th><th>Aksi</th></tr></thead>
                 <tbody id="adminAppTable"></tbody>

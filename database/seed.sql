@@ -97,12 +97,12 @@ INSERT INTO activity_logs (admin_id, action, detail) VALUES
 -- berlaku yang diperiksa php/license.php. expires_at NULL di sini
 -- karena seed.sql dipakai MySQL MAUPUN SQLite (fungsi tanggalnya
 -- beda): php/license.php menghitung trial tanpa expires_at sebagai
--- created_at + 14 hari. Ganti dengan kunci resmi (format KB1.…)
+-- created_at + 14 hari. Ganti dengan kunci resmi ber-ID KD.
 -- lewat installer langkah 5 atau panel admin sebelum habis.
 -- Domain kosong = berlaku untuk domain apa pun selama trial.
 INSERT INTO licenses (license_key, product_slug, domain, expires_at, status, last_verified_at) VALUES
-('TRIAL-SEED000000000000', 'kebell-download', '', NULL, 'trial', NULL);
+('KD-TRIAL-SEED000000000000', 'kebell-download', '', NULL, 'trial', NULL);
 INSERT INTO settings (`key`, `value`) VALUES
-('license_key', 'TRIAL-SEED000000000000'),
+('license_key', 'KD-TRIAL-SEED000000000000'),
 ('license_status', 'trial'),
 ('license_generator_url', '');

@@ -1,9 +1,9 @@
 # Fitur Kebell Download
 
-**Total: 207 fitur** — semuanya sudah diimplementasikan di kode
+**Total: 213 fitur** — semuanya sudah diimplementasikan di kode
 (`index.html`, `css/style.css`, `js/app.js`, `js/admin.js`,
 `js/security.js`, `php/`, `database/`, `install/`), bukan janji. Nomor di bawah
-berurutan 1–207.
+berurutan 1–213.
 
 ## A. Publik — Pencarian dan Penemuan (1–25)
 
@@ -210,7 +210,7 @@ berurutan 1–207.
 ## K. Lisensi, Backup, dan Statistik Baru (173–190)
 
 173. Tabel `licenses` di `database/schema.sql` dan `database/schema.sqlite.sql` (license_key unik, product_slug, domain, expires_at, status, last_verified_at) + seed lisensi trial 14 hari.
-174. Klien lisensi `php/license.php`: verifikasi tanda tangan kunci resmi format `KB1.<data>.<tanda>` — HMAC-SHA256 (secret) atau Ed25519/RSA (`openssl_verify`) dengan public key dari config/settings — lalu cek domain `$_SERVER['HTTP_HOST']` dan masa berlaku.
+174. Klien lisensi `php/license.php`: verifikasi kunci resmi format `KD.<data>.<tanda>` (KB1 lama tetap diterima) — HMAC-SHA256 (secret) atau Ed25519/RSA (`openssl_verify`) dengan public key dari config/settings — lalu cek domain `$_SERVER['HTTP_HOST']` dan masa berlaku.
 175. Cache hasil verifikasi lisensi 6 jam (settings `license_cache_until` / `license_cache_status` + `licenses.last_verified_at`), supaya tidak verifikasi tiap request.
 176. Halaman aktivasi lisensi (`php/license.php`): form masukkan kunci + tombol aktivasi online ke URL generator dari settings (`license_generator_url`), fallback verifikasi offline dengan public key bila generator tidak bisa dihubungi.
 177. Panel admin diblokir bila lisensi tidak valid (HTTP 403 dari `php/admin-api.php`, kecuali aksi `license_status` dan `activate_license` supaya admin bisa memperbaiki lisensinya); situs publik tetap tampil dengan banner "Lisensi tidak valid".
@@ -230,7 +230,7 @@ berurutan 1–207.
 
 ## L. Pengerasan Anti-Crack Lisensi (191–201)
 
-191. Token kapabilitas berumur pendek (format `KB2.<data>.<tanda>`, 6 jam, terikat domain + product_slug + scope) dari server lisensi (`php/license.php`): fitur penting tidak lagi cukup dengan cek kunci sekali — mutasi admin, export server, dan unduhan butuh token yang masih berlaku.
+191. Token kapabilitas berumur pendek (format `KD2.<data>.<tanda>`, KB2 lama tetap diterima, 6 jam, terikat domain + product_slug + scope) dari server lisensi (`php/license.php`): fitur penting tidak lagi cukup dengan cek kunci sekali — mutasi admin, export server, dan unduhan butuh token yang masih berlaku.
 192. Link unduh ditokenisasi: URL asli tidak pernah dikirim ke browser — `php/api.php` hanya mengirim gateway `php/download.php?app=…&link=…&exp=…&sig=…` (HMAC per-link + masa berlaku 15 menit, terikat token lisensi); gateway memeriksa token lalu 302 ke URL asli dan mencatat unduhan. Tanpa token valid, link tidak bisa dipakai.
 193. Endpoint export server `php/admin-api.php?action=export_data` (apps + categories + app_links + settings dari MySQL) — butuh sesi admin + token kapabilitas scope `export`; tombol "Export Server (JSON)" di panel admin → Database.
 194. Cek lisensi tersebar di banyak jalur, bukan satu titik: `php/api.php` (unduh butuh token, lihat/favorit butuh lisensi valid, detail hanya memberi link bertoken), `php/admin-api.php` (semua aksi butuh lisensi valid + mutasi/export butuh token), `install/index.php` langkah 1 (cek integritas file inti), dan halaman admin (status lisensi + token + integritas di dashboard).
@@ -250,3 +250,13 @@ berurutan 1–207.
 205. Installer langkah 5 menyimpan `license_server_url` (default `https://bridge.bayarkuy.web.id`, field lama `license_generator_url` tetap dibaca sebagai fallback) ke settings; `license_generator_url` lama disimpan sebagai endpoint `/issue-token.php` untuk kompatibilitas.
 206. Installer baru: tampilan modern (gradient gelap + aksen neon hijau, kartu glass, progress bar langkah, ikon ✓ di langkah selesai, tombol besar, responsif di HP) dan teks dipersingkat drastis (judul langkah maks 3 kata, deskripsi maks 1 kalimat pendek) — fungsi 7 langkah, tes koneksi, import/upload SQL, buat admin, lisensi opsional, kunci installer, CSRF, dan validasi tidak berubah.
 207. Pesan error URL situs di installer dipersingkat jadi satu kalimat ("URL situs tidak valid.") tanpa contoh domain placeholder.
+
+## N. Perbaikan v4.3 — ID KD, Installer, Tampilan, Mode Malam (208–213)
+
+208. Semua lisensi baru ber-ID **KD**: kunci terdaftar generator `KD-XXXX-XXXX-XXXX-XXXX` diterima installer/admin dan diverifikasi online ke `/verify.php`; kunci bertanda tangan baru `KD.<data>.<tanda>`; trial baru `KD-TRIAL-…`; masking/pesan error menampilkan KD. Kunci lama `KB1.…` dan `TRIAL-…` tetap diterima agar lisensi terpasang tidak mati.
+209. Token kapabilitas baru `KD2.<data>.<tanda>`; token mentah the-lisensi (`<payload>.<tanda>`, product_slug/domain/resource/exp) dikenali dan disimpan ulang sebagai KD2 lokal setelah diterima dari server, token lama `KB2.…` tetap diterima.
+210. Habis install langsung buka web: respons API/status memakai `Cache-Control: no-store` + fetch status `cache: 'no-store'` (akar masalah: status `installed:false` lama ter-cache 1 jam), penanda ganda `install.lock` + `php/installed.lock`, OPcache config di-invalidate, dan `.cpanel.yml` tidak lagi menimpa config hasil installer/penanda saat deploy.
+211. Installer langkah terakhir memverifikasi `php/config.php` berisi `'installed' => true` dan minimal satu penanda instalasi benar-benar tertulis sebelum menampilkan halaman selesai; membuka `/install/` setelah terinstal menampilkan halaman terkunci dengan tombol Buka Website/Admin.
+212. Perbaikan tampilan offside/overflow: grid/kartu/statistik/footer memakai `minmax(min(…,100%),1fr)`, `min-width:0` + `overflow-wrap:anywhere` untuk teks panjang, header/search/actions membungkus rapi di HP, modal dibatasi viewport dan bisa di-scroll, tabel admin/perbandingan di-scroll horizontal di dalam wadahnya, canvas/QR/toast tidak melebihi layar.
+213. Mode malam/terang penuh lewat `data-theme` pada `<html>` (`js/theme.js` dimuat sebelum CSS agar tanpa kedip): toggle ikon SVG bulan/matahari + label Indonesia di header situs dan panel admin, pilihan tersimpan di localStorage, default mengikuti `prefers-color-scheme` dan berubah mengikuti sistem bila pengguna belum memilih.
+
