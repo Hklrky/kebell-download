@@ -13,7 +13,9 @@ Options -Indexes
   # Blokir folder database/ dan php/config.php dari browser
   RewriteRule ^database/ - [F,L]
   RewriteRule ^php/config\.php$ - [F,L]
+  RewriteRule ^php/config\.example\.php$ - [F,L]
   RewriteRule ^php/config\.local\.php$ - [F,L]
+  RewriteRule ^install\.lock$ - [F,L]
   RewriteRule ^\.cpanel\.yml$ - [F,L]
 
   # Redirect ke index.html untuk URL bersih (opsional)

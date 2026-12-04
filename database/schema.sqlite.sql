@@ -114,7 +114,8 @@ CREATE TABLE IF NOT EXISTS favorites (
 );
 CREATE INDEX IF NOT EXISTS idx_favorites_app ON favorites (app_id);
 
--- admins: akun admin, password_hash = SHA-256 hex (64 karakter).
+-- admins: akun admin, password_hash = password_hash() PHP (atau hash
+-- SHA-256 lama dari seed, otomatis dimigrasikan saat login pertama).
 CREATE TABLE IF NOT EXISTS admins (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   username        TEXT NOT NULL UNIQUE,

@@ -170,16 +170,19 @@ CREATE TABLE IF NOT EXISTS favorites (
   COMMENT='Favorit pengunjung (tanpa akun)';
 
 -- ------------------------------------------------------------
--- admins: akun admin panel. password_hash berisi SHA-256
--- hex (64 karakter), BUKAN password asli. Ganti password
--- hanya lewat panel admin (hash dibuat di browser).
+-- admins: akun admin panel. password_hash berisi hash dari
+-- password_hash() PHP (60-255 karakter, bcrypt/argon2), BUKAN
+-- password asli. Akun lama dari seed memakai hash SHA-256 (64
+-- karakter) dan otomatis dimigrasikan ke password_hash() saat
+-- login pertama yang berhasil lewat php/admin-api.php.
+-- Ganti password hanya lewat panel admin / installer.
 -- failed_attempts + locked_until dipakai untuk lockout
 -- 5x gagal selama 5 menit.
 -- ------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS admins (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   username        VARCHAR(100) NOT NULL,
-  password_hash   CHAR(64) NOT NULL,
+  password_hash   VARCHAR(255) NOT NULL,
   is_active       TINYINT(1) NOT NULL DEFAULT 1,
   failed_attempts INT NOT NULL DEFAULT 0,
   locked_until    TIMESTAMP NULL DEFAULT NULL,
@@ -190,7 +193,7 @@ CREATE TABLE IF NOT EXISTS admins (
   PRIMARY KEY (id),
   UNIQUE KEY uk_admins_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-  COMMENT='Akun admin (hash SHA-256, bukan plaintext)';
+  COMMENT='Akun admin (password_hash(), bukan plaintext)';
 
 -- ------------------------------------------------------------
 -- settings: pengaturan situs key-value (nama web, tagline,

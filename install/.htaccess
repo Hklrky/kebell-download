@@ -1,0 +1,12 @@
+# Kebell Download — proteksi folder install/
+# Selama instalasi: izinkan index.php dan test-db.php, blokir file sensitif.
+# Setelah instalasi selesai, file ini DITULIS ULANG oleh installer menjadi
+# "Require all denied" (installer terkunci). Hapus folder install/ untuk
+# keamanan maksimal.
+<FilesMatch "\.(lock|log|sql|bak)$">
+  Require all denied
+</FilesMatch>
+# Blokir akses langsung ke file konfigurasi contoh bila ada di folder ini.
+<FilesMatch "^(config|kebell-config)">
+  Require all denied
+</FilesMatch>

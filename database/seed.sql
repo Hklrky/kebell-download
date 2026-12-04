@@ -68,7 +68,12 @@ INSERT INTO app_links (app_id, kind, label, url, is_active, sort_order) VALUES
 (12, 'download', 'Server Utama', 'https://example.com/download/catatanku-pro', 1, 1),
 (12, 'mirror', 'Mirror 1', 'https://example.com/mirror/catatanku-pro', 1, 2);
 
--- Admin default (username admin / password admin123, hash SHA-256 saja)
+-- Admin default (username admin / password admin123).
+-- Yang disimpan HANYA hash SHA-256 lama dari "admin123" (kompatibel
+-- dengan seed lama). Akun ini otomatis dimigrasikan ke
+-- password_hash() PHP saat login pertama lewat php/admin-api.php.
+-- Bila instalasi memakai wizard, admin dibuat di langkah 4 dengan
+-- password_hash() dan baris ini diperbarui, bukan diduplikasi.
 INSERT INTO admins (id, username, password_hash, is_active, failed_attempts) VALUES
 (1, 'admin', '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9', 1, 0);
 

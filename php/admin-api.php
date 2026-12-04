@@ -10,8 +10,10 @@
  *   POST php/admin-api.php?action=change_password (old, new)
  *   POST php/admin-api.php?action=save_settings (JSON body)
  *
- * Login memakai session PHP + hash SHA-256 (sama seperti versi
- * statis di js/admin.js). Lockout: 5x gagal = kunci 5 menit.
+ * Login memakai session PHP. Akun yang dibuat installer memakai
+ * password_hash() PHP; akun lama dari seed (hash SHA-256) tetap bisa
+ * login dan otomatis dimigrasikan ke password_hash() saat login
+ * pertama yang berhasil. Lockout: 5x gagal = kunci 5 menit.
  * Semua query memakai prepared statement.
  */
 require_once __DIR__ . '/db.php';
@@ -56,13 +58,25 @@ if ($action === 'login') {
     if (!empty($admin['locked_until']) && strtotime($admin['locked_until']) > time()) {
         kebell_json(['ok' => false, 'error' => 'Akun terkunci sementara, coba lagi nanti'], 429);
     }
-    if (!hash_equals($admin['password_hash'], hash('sha256', $password))) {
+    // Verifikasi ganda: password_hash() (akun dari installer) atau
+    // hash SHA-256 lama (akun dari seed). Akun lama yang berhasil login
+    // langsung dimigrasikan ke password_hash().
+    $stored = (string)$admin['password_hash'];
+    $isModern = str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2');
+    $valid = $isModern
+        ? password_verify($password, $stored)
+        : hash_equals($stored, hash('sha256', $password));
+    if (!$valid) {
         $failed = (int)$admin['failed_attempts'] + 1;
         $lock = $failed >= 5 ? date('Y-m-d H:i:s', time() + 300) : null;
         $upd = $pdo->prepare('UPDATE admins SET failed_attempts = :f, locked_until = :l WHERE id = :id');
         $upd->execute([':f' => $failed, ':l' => $lock, ':id' => $admin['id']]);
         kebell_admin_log($pdo, (int)$admin['id'], 'login_gagal', 'Percobaan ke-' . $failed);
         kebell_json(['ok' => false, 'error' => 'Username atau password salah'], 401);
+    }
+    if (!$isModern) {
+        $pdo->prepare('UPDATE admins SET password_hash = :h WHERE id = :id')
+            ->execute([':h' => password_hash($password, PASSWORD_DEFAULT), ':id' => $admin['id']]);
     }
     $pdo->prepare('UPDATE admins SET failed_attempts = 0, locked_until = NULL, last_login_at = NOW() WHERE id = :id')
         ->execute([':id' => $admin['id']]);
@@ -171,11 +185,16 @@ if ($action === 'change_password') {
     $stmt = $pdo->prepare('SELECT password_hash FROM admins WHERE id = :id LIMIT 1');
     $stmt->execute([':id' => $adminId]);
     $row = $stmt->fetch();
-    if (!$row || !hash_equals($row['password_hash'], hash('sha256', $old))) {
+    $stored = $row ? (string)$row['password_hash'] : '';
+    $isModern = str_starts_with($stored, '$2y$') || str_starts_with($stored, '$argon2');
+    $oldOk = $isModern
+        ? password_verify($old, $stored)
+        : hash_equals($stored, hash('sha256', $old));
+    if (!$row || !$oldOk) {
         kebell_json(['ok' => false, 'error' => 'Password lama salah'], 401);
     }
     $pdo->prepare('UPDATE admins SET password_hash = :h WHERE id = :id')
-        ->execute([':h' => hash('sha256', $new), ':id' => $adminId]);
+        ->execute([':h' => password_hash($new, PASSWORD_DEFAULT), ':id' => $adminId]);
     kebell_admin_log($pdo, $adminId, 'ganti_password', 'Password admin diubah');
     kebell_json(['ok' => true]);
 }

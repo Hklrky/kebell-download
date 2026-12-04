@@ -17,6 +17,17 @@ require_once __DIR__ . '/db.php';
 $action = kebell_clean_text($_GET['action'] ?? 'list', 30);
 $pdo = kebell_pdo();
 
+// Status instalasi — dipakai js/app.js untuk mengarahkan ke install/
+// bila database belum terhubung. Tidak pernah membocorkan kredensial.
+if ($action === 'status') {
+    kebell_json([
+        'ok' => true,
+        'installed' => kebell_is_installed(),
+        'db' => $pdo !== null ? 'mysql' : 'json',
+        'source' => $pdo !== null ? 'mysql' : 'json',
+    ]);
+}
+
 function kebell_fallback_apps(): array
 {
     $path = dirname(__DIR__) . '/data/apps.json';

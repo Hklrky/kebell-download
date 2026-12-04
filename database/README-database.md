@@ -6,6 +6,11 @@ localStorage (`kebell_download_v1`, seed dari `data/apps.json`). SQL di sini
 dipakai kalau kamu mau data tersimpan di server, dihitung di server, dan
 bisa diakses banyak admin.
 
+**Cara termudah di cPanel: pakai wizard installer** di
+`https://domain-kamu/install/` — wizard mengimpor `schema.sql` +
+`seed.sql` secara otomatis di langkah 3, jadi kamu tidak perlu import
+manual di bawah ini. Import manual hanya bila wizard tidak dipakai.
+
 ## File
 
 | File | Isi |
@@ -23,7 +28,7 @@ bisa diakses banyak admin.
 - `downloads` — satu baris per klik unduh
 - `views` — satu baris per kunjungan detail APK
 - `favorites` — favorit per pengunjung (token, tanpa akun)
-- `admins` — akun admin, hash SHA-256 saja, lockout 5x gagal
+- `admins` — akun admin, `password_hash()` PHP (akun lama dari seed memakai hash SHA-256 dan otomatis dimigrasikan saat login pertama), lockout 5x gagal
 - `settings` — nama web, tagline, warna tema
 - `activity_logs` — jejak aktivitas admin
 - `announcements` — banner pengumuman

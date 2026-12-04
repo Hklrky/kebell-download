@@ -1,9 +1,9 @@
 # Fitur Kebell Download
 
-**Total: 162 fitur** — semuanya sudah diimplementasikan di kode
+**Total: 172 fitur** — semuanya sudah diimplementasikan di kode
 (`index.html`, `css/style.css`, `js/app.js`, `js/admin.js`,
-`js/security.js`, `php/`, `database/`), bukan janji. Nomor di bawah
-berurutan 1–162.
+`js/security.js`, `php/`, `database/`, `install/`), bukan janji. Nomor di bawah
+berurutan 1–172.
 
 ## A. Publik — Pencarian dan Penemuan (1–25)
 
@@ -109,7 +109,7 @@ berurutan 1–162.
 88. Buka admin lewat URL `#kebell-admin`.
 89. Buka admin dengan klik logo 5 kali berturut-turut.
 90. Login admin (username + password).
-91. Password disimpan sebagai hash SHA-256, bukan teks asli.
+91. Password admin baru disimpan sebagai password_hash() PHP; akun lama dari seed (hash SHA-256) tetap bisa login dan otomatis dimigrasikan ke password_hash() saat login pertama yang berhasil.
 92. Lockout: 5x login gagal mengunci akun selama 5 menit.
 93. Sesi admin berakhir otomatis setelah 30 menit.
 94. Token sesi acak 32 byte setiap login berhasil.
@@ -185,7 +185,7 @@ berurutan 1–162.
 152. Skema SQLite setara (`database/schema.sqlite.sql`).
 153. Data awal SQL (`database/seed.sql`: 12 APK, 8 kategori, 24 link).
 154. Foreign key dan index (category_id, downloads, views, created_at, slug unik).
-155. Admin default di seed hanya sebagai hash SHA-256 dari `admin123`.
+155. Admin default di seed hanya sebagai hash SHA-256 lama dari `admin123` (otomatis dimigrasikan ke password_hash() saat login pertama); admin dari installer langsung memakai password_hash().
 156. `database/README-database.md` (cara import MySQL/SQLite + contoh PHP/Node).
 157. Endpoint PHP publik: list, detail, categories, settings (`php/api.php`).
 158. Endpoint PHP increment download/view (`php/api.php?action=download|view`).
@@ -193,3 +193,16 @@ berurutan 1–162.
 160. Semua query PHP memakai PDO prepared statement (anti SQL injection).
 161. `.htaccess` cPanel: blokir folder sensitif, gzip, cache, blokir hotlink, proteksi direktori, Force HTTPS (dikomentari).
 162. Deploy cPanel lengkap: `CPANEL.md` langkah demi langkah + `.cpanel.yml` opsional + fallback statis bila MySQL belum tersedia (tidak butuh Node.js).
+
+## J. Installer Pertama Kali — cPanel Murni (163–172)
+
+163. Wizard instalasi 6 langkah berbahasa Indonesia (`install/index.php`): Syarat → Database → Import → Admin → Pengaturan → Selesai, tampilan gelap + aksen hijau senada situs.
+164. Cek persyaratan otomatis di langkah 1: PHP >= 8.0, ekstensi PDO MySQL, mysqli, mbstring, JSON, folder php/ dan install/ bisa ditulis, file schema.sql dan seed.sql ditemukan.
+165. Tes koneksi database lewat AJAX (`install/test-db.php`): cek server dulu lalu database, pesan error jelas per kasus (database belum dibuat, user/password salah, host tidak terjangkau).
+166. Import otomatis `database/schema.sql` + `database/seed.sql` dari server (10 tabel, 12 APK, 8 kategori, 24 link) dengan laporan per tabel: jumlah tabel dibuat dan baris disisipkan.
+167. Upload file .sql sendiri di installer: validasi ekstensi .sql, ukuran maks 10 MB, hanya pernyataan CREATE / INSERT / ALTER / SET / USE yang diizinkan; DROP DATABASE, GRANT, DELETE, dan TRUNCATE ditolak sebelum dieksekusi; file upload dihapus setelah import.
+168. Buat akun admin pertama di wizard (langkah 4): username, password minimal 8 karakter (huruf + angka) + konfirmasi, email admin, nama situs; password disimpan dengan password_hash() PHP, bukan plaintext.
+169. Pengaturan situs di wizard (langkah 5): nama web, tagline, URL situs, email kontak, dan pilihan izinkan pendaftaran — tersimpan ke tabel settings.
+170. Installer terkunci setelah selesai: `install.lock` dibuat, `php/config.php` ditulis otomatis dari template (kredensial dari environment, tanpa hardcode), folder `install/` dikunci `.htaccess` (Require all denied), dan ada tombol "Kunci Installer" di halaman selesai.
+171. Keamanan installer: CSRF token per langkah (diganti tiap langkah), sanitasi semua input, rate limit tes koneksi (maks 10 percobaan per 10 menit), password/kredensial tidak pernah ditulis ke log atau ditampilkan di halaman hasil, dan installer diblokir total bila sudah terinstal.
+172. Redirect otomatis ke installer: `php/api.php?action=status` melaporkan `installed: false` bila database belum terhubung, dan `js/app.js` mengarahkan pengunjung ke `install/`; bila hosting statis tanpa PHP, situs tetap jalan dengan fallback `data/apps.json` + localStorage.

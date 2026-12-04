@@ -6,6 +6,21 @@
  */
 require_once __DIR__ . '/config.php';
 
+/**
+ * True bila instalasi sudah selesai: ada install.lock ATAU
+ * php/config.php berisi 'installed' => true (ditulis installer).
+ * Selama belum terinstal, semua endpoint memakai fallback JSON
+ * dan js/app.js mengarahkan pengunjung ke install/.
+ */
+function kebell_is_installed(): bool
+{
+    if (is_file(dirname(__DIR__) . '/install.lock')) {
+        return true;
+    }
+    $cfg = kebell_config();
+    return !empty($cfg['installed']);
+}
+
 function kebell_pdo(): ?PDO
 {
     static $pdo = null;
@@ -13,12 +28,13 @@ function kebell_pdo(): ?PDO
         return $pdo;
     }
     $cfg = kebell_config();
-    if ($cfg['db_user'] === '' || $cfg['db_name'] === '') {
-        return null; // Kredensial belum diisi -> pemanggil pakai fallback JSON.
+    if (empty($cfg['installed']) || $cfg['db_user'] === '' || $cfg['db_name'] === '') {
+        return null; // Belum terinstal / kredensial belum diisi -> pemanggil pakai fallback JSON.
     }
     $dsn = sprintf(
-        'mysql:host=%s;dbname=%s;charset=%s',
+        'mysql:host=%s;port=%d;dbname=%s;charset=%s',
         $cfg['db_host'],
+        (int)($cfg['db_port'] ?? 3306),
         $cfg['db_name'],
         $cfg['db_charset']
     );

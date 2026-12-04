@@ -77,6 +77,17 @@
     var saved = loadJSON(KEY, null);
     var settings = loadJSON(SETTINGS_KEY, null);
     if (settings) state.site = Object.assign(state.site, settings);
+    // Bila server PHP menjawab "belum terinstal", arahkan ke wizard
+    // install/. Hanya bila API benar-benar menjawab; bila fetch gagal
+    // (hosting statis / file lokal), tetap pakai fallback JSON.
+    try {
+      fetch('php/api.php?action=status', { signal: AbortSignal.timeout(2000) })
+        .then(function (r) { return r.json(); })
+        .catch(function () { return null; })
+        .then(function (d) {
+          if (d && d.installed === false) window.location.replace('install/');
+        });
+    } catch (e) { /* abaikan: mode statis tetap jalan */ }
     // Coba API server dulu, fallback ke JSON statis.
     fetch('php/api.php?action=list', { signal: AbortSignal.timeout(2500) })
       .then(function (r) { return r.json(); })
