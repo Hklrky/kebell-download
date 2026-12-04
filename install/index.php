@@ -322,7 +322,7 @@ function kb_header(string $title, int $step): void
         . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
         . '<title>' . kb_esc($title) . ' — Installer Kebell Download</title>'
         . '<meta name="robots" content="noindex, nofollow">'
-        '<style>'
+        . '<style>'
         . ':root{--accent:#22c55e;--accent2:#a3e635;--bg:#020617;--surface:rgba(15,23,42,.82);--text:#f1f5f9;--muted:#94a3b8;--border:rgba(148,163,184,.25);--danger:#ef4444}'
         . '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(34,197,94,.28),transparent 60%),radial-gradient(700px 400px at -10% 10%,rgba(163,230,53,.16),transparent 55%),var(--bg);color:var(--text);line-height:1.55;min-height:100vh}'
         . '.wrap{max-width:680px;margin:0 auto;padding:28px 16px 64px}'
