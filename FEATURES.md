@@ -1,9 +1,9 @@
 # Fitur Kebell Download
 
-**Total: 201 fitur** — semuanya sudah diimplementasikan di kode
+**Total: 207 fitur** — semuanya sudah diimplementasikan di kode
 (`index.html`, `css/style.css`, `js/app.js`, `js/admin.js`,
 `js/security.js`, `php/`, `database/`, `install/`), bukan janji. Nomor di bawah
-berurutan 1–201.
+berurutan 1–207.
 
 ## A. Publik — Pencarian dan Penemuan (1–25)
 
@@ -241,3 +241,12 @@ berurutan 1–201.
 199. Pencatatan verifikasi + deteksi anomali: setiap verifikasi dicatat di tabel `license_verifications` (hash SHA-256 kunci — bukan kunci mentah — domain, IP, waktu); 1 kunci dipakai di lebih dari 3 domain berbeda dalam 24 jam → lisensi ditangguhkan otomatis (`suspended`) dan admin diblokir.
 200. Klien mengirim domain + versi produk saat verifikasi/aktivasi online ke server lisensi (payload `domain`, `product`, `version`, `action`).
 201. Hanya public key di repo: `php/config.example.php` hanya berisi placeholder public key / URL generator (kosong secara default); tidak ada private key atau secret apa pun di repo — secret hanya ada di server generator lisensi.
+
+## M. Server Lisensi Bridge + Installer Baru (202–207)
+
+202. URL server lisensi default: **https://bridge.bayarkuy.web.id** — kunci baru `license_server_url` di `php/config.example.php` (env `KEBELL_LICENSE_SERVER_URL`, settings `license_server_url`); bila kosong/tidak valid, kembali ke default bridge.
+203. Semua panggilan lisensi memakai server itu lewat helper `kebell_license_server_url()` + `kebell_license_endpoint()` di `php/license.php`: token ke `/issue-token.php`, aktivasi ke `/activate.php` (payload `license_key`, `product_slug`, `domain` sesuai API the-lisensi) — bukan hardcode domain lain.
+204. Aktivasi online diperbaiki: `activate.php` membalas `{ok:true, code:'activated'|'already_covered'|'already_active'}` tanpa `license_key` — balasan `ok:true` kini diterima sebagai sukses (sebelumnya ditolak sebagai "generator tidak membalas kunci yang valid").
+205. Installer langkah 5 menyimpan `license_server_url` (default `https://bridge.bayarkuy.web.id`, field lama `license_generator_url` tetap dibaca sebagai fallback) ke settings; `license_generator_url` lama disimpan sebagai endpoint `/issue-token.php` untuk kompatibilitas.
+206. Installer baru: tampilan modern (gradient gelap + aksen neon hijau, kartu glass, progress bar langkah, ikon ✓ di langkah selesai, tombol besar, responsif di HP) dan teks dipersingkat drastis (judul langkah maks 3 kata, deskripsi maks 1 kalimat pendek) — fungsi 7 langkah, tes koneksi, import/upload SQL, buat admin, lisensi opsional, kunci installer, CSRF, dan validasi tidak berubah.
+207. Pesan error URL situs di installer dipersingkat jadi satu kalimat ("URL situs tidak valid.") tanpa contoh domain placeholder.

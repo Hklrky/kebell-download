@@ -70,8 +70,14 @@ function kebell_config(): array
         // Secret HMAC-SHA256 (alternatif bila tidak memakai public key).
         // Kosong = tidak ada verifikasi HMAC.
         'license_hmac_secret' => $fromFile['license_hmac_secret'] ?? $env('KEBELL_LICENSE_HMAC_SECRET', ''),
-        // URL generator / aktivasi lisensi (opsional, dipakai tombol
-        // aktivasi online di php/license.php).
+        // URL server lisensi (default: https://bridge.bayarkuy.web.id).
+        // Semua panggilan verify/activate/issue-token memakai URL ini
+        // (php/license.php menambah /verify.php, /activate.php,
+        // /issue-token.php). Ubah lewat env KEBELL_LICENSE_SERVER_URL
+        // atau settings license_server_url bila server pindah.
+        'license_server_url' => $fromFile['license_server_url'] ?? $env('KEBELL_LICENSE_SERVER_URL', 'https://bridge.bayarkuy.web.id'),
+        // URL endpoint generator lama (opsional, dipakai tombol
+        // aktivasi online di php/license.php bila diisi penuh).
         'license_generator_url' => $fromFile['license_generator_url'] ?? $env('KEBELL_LICENSE_GENERATOR_URL', ''),
         // Versi produk — diikat ke kunci lisensi (payload "ver").
         'product_version' => $fromFile['product_version'] ?? $env('KEBELL_PRODUCT_VERSION', '1.1.0'),

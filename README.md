@@ -189,3 +189,5 @@ admin PHP + token CSRF. File lama dihapus otomatis (> 7 hari / maks
 
 Lihat **`FEATURES.md`** — total 201 fitur bernomor, semuanya sudah
 diimplementasikan di kode (bukan janji). Keamanan: **`SECURITY.md`**.
+
+> Server lisensi default: https://bridge.bayarkuy.web.id (kunci `license_server_url`, bisa diubah lewat env `KEBELL_LICENSE_SERVER_URL`).

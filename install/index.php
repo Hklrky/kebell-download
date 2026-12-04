@@ -322,38 +322,44 @@ function kb_header(string $title, int $step): void
         . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
         . '<title>' . kb_esc($title) . ' — Installer Kebell Download</title>'
         . '<meta name="robots" content="noindex, nofollow">'
-        . '<style>'
-        . ':root{--accent:#22c55e;--accent2:#a3e635;--bg:#020617;--surface:#0f172a;--text:#f1f5f9;--muted:#94a3b8;--border:#1e293b;--danger:#dc2626}'
-        . '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}'
-        . '.wrap{max-width:720px;margin:0 auto;padding:24px 16px 60px}'
-        . '.logo{font-size:1.4rem;font-weight:800}.logo span{color:var(--accent2)}'
-        . '.steps{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}.step{flex:1;min-width:90px;text-align:center;padding:8px 4px;border:1px solid var(--border);border-radius:10px;font-size:.8rem;color:var(--muted)}'
-        . '.step.on{background:var(--accent);color:#04120a;font-weight:700;border-color:var(--accent)}.step.done{border-color:var(--accent);color:var(--accent2)}'
-        . '.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px}'
-        . 'h1{font-size:1.5rem;margin:0 0 8px}h2{font-size:1.15rem;margin:0 0 8px}label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 4px}'
-        . 'input,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#020617;color:var(--text);font:inherit}'
+        '<style>'
+        . ':root{--accent:#22c55e;--accent2:#a3e635;--bg:#020617;--surface:rgba(15,23,42,.82);--text:#f1f5f9;--muted:#94a3b8;--border:rgba(148,163,184,.25);--danger:#ef4444}'
+        . '*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(34,197,94,.28),transparent 60%),radial-gradient(700px 400px at -10% 10%,rgba(163,230,53,.16),transparent 55%),var(--bg);color:var(--text);line-height:1.55;min-height:100vh}'
+        . '.wrap{max-width:680px;margin:0 auto;padding:28px 16px 64px}'
+        . '.logo{font-size:1.5rem;font-weight:800;letter-spacing:-.02em}.logo span{color:var(--accent2)}'
+        . '.steps{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 10px}.step{flex:1;min-width:72px;text-align:center;padding:9px 4px;border:1px solid var(--border);border-radius:12px;font-size:.78rem;color:var(--muted);background:rgba(2,6,23,.5)}'
+        . '.step.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120a;font-weight:800;border-color:transparent;box-shadow:0 4px 18px rgba(34,197,94,.35)}.step.done{border-color:var(--accent);color:var(--accent2)}'
+        . '.progress{height:8px;background:rgba(148,163,184,.2);border-radius:999px;overflow:hidden;margin:0 0 20px}.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px;transition:width .3s}'
+        . '.card{background:var(--surface);backdrop-filter:blur(8px);border:1px solid var(--border);border-radius:20px;padding:24px;margin-bottom:16px;box-shadow:0 12px 32px rgba(0,0,0,.35)}'
+        . 'h1{font-size:1.45rem;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:1.1rem;margin:18px 0 6px}label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 5px}'
+        . 'input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#020617;color:var(--text);font:inherit}'
+        . 'input:focus{outline:2px solid var(--accent);border-color:transparent}'
         . 'input[type=checkbox],input[type=radio]{width:auto}'
-        . '.btn{display:inline-block;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120a;padding:11px 20px;border-radius:999px;font-weight:700;cursor:pointer;font:inherit;text-decoration:none}'
-        . '.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}'
-        . '.err{background:#450a0a;border:1px solid var(--danger);color:#fecaca;padding:12px;border-radius:12px;margin:12px 0}'
-        . '.ok{background:#052e16;border:1px solid var(--accent);color:#bbf7d0;padding:12px;border-radius:12px;margin:12px 0}'
-        . '.muted{color:var(--muted);font-size:.92rem}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--border);padding:8px;text-align:left}'
+        . '.btn{display:inline-block;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04120a;padding:13px 24px;border-radius:999px;font-weight:800;cursor:pointer;font:inherit;text-decoration:none;box-shadow:0 6px 20px rgba(34,197,94,.3)}'
+        . '.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}'
+        . '.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);box-shadow:none}'
+        . '.err{background:rgba(69,10,10,.85);border:1px solid var(--danger);color:#fecaca;padding:12px 14px;border-radius:12px;margin:12px 0}'
+        . '.ok{background:rgba(5,46,22,.85);border:1px solid var(--accent);color:#bbf7d0;padding:12px 14px;border-radius:12px;margin:12px 0}'
+        . '.muted{color:var(--muted);font-size:.92rem}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{border-bottom:1px solid var(--border);padding:8px 4px;text-align:left}'
         . '.pass{color:var(--accent2);font-weight:700}.fail{color:#fca5a5;font-weight:700}code{background:#020617;padding:2px 6px;border-radius:6px}'
-        . '.progress{height:12px;background:var(--border);border-radius:999px;overflow:hidden}.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0}'
+        . '@media(max-width:560px){.card{padding:18px}.btn{width:100%;text-align:center;margin-bottom:8px}.btn-ghost{width:100%;text-align:center}}'
         . '</style></head><body><div class="wrap">'
         . '<div class="logo">📦 Kebell <span>Download</span> <small style="color:var(--muted);font-weight:400">— Installer</small></div>'
         . '<div class="steps">';
     foreach ($steps as $i => $label) {
         $n = $i + 1;
         $cls = $n === $step ? 'step on' : ($n < $step ? 'step done' : 'step');
-        echo '<div class="' . $cls . '">' . $n . '. ' . kb_esc($label) . '</div>';
+        $icon = $n < $step ? '✓ ' : '';
+        echo '<div class="' . $cls . '">' . $icon . $n . '. ' . kb_esc($label) . '</div>';
     }
     echo '</div>';
+    $pct = (int)(($step - 1) / max(1, count($steps) - 1) * 100);
+    echo '<div class="progress"><div style="width:' . $pct . '%"></div></div>';
 }
 
 function kb_footer(): void
 {
-    echo '<p class="muted">Kebell Download — installer pertama kali. Setelah selesai, hapus folder <code>install/</code> dari server untuk keamanan maksimal.</p></div></body></html>';
+    echo '<p class="muted">Selesai? Hapus folder <code>install/</code>.</p></div></body></html>';
 }
 
 // Jika sudah terinstal: blokir semua langkah kecuali halaman "sudah terinstal".
@@ -365,8 +371,8 @@ $isLockPost = ($_SERVER['REQUEST_METHOD'] === 'POST') && (($_POST['action'] ?? '
 if ($installed && empty($_GET['locked']) && !$justFinished && !$isLockPost) {
     kb_header('Sudah Terinstal', 7);
     echo '<div class="card"><h1>Sudah Terinstal</h1>'
-        . '<p>Website ini sudah terinstal dan terkunci. Installer tidak bisa dijalankan lagi.</p>'
-        . '<p class="muted">Untuk menginstal ulang: hapus file <code>install.lock</code> dan <code>php/config.php</code> lewat File Manager cPanel, lalu hapus isi <code>install/.htaccess</code> (atau hapus folder <code>install/</code> lalu upload ulang dari repo), kemudian buka lagi <code>/install/</code>.</p>'
+        . '<p>Installer sudah terkunci.</p>'
+        . '<p class="muted">Instal ulang: hapus <code>install.lock</code> + <code>php/config.php</code> di File Manager, lalu buka lagi <code>/install/</code>.</p>'
         . '<p><a class="btn" href="../">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p></div>';
     kb_footer();
     exit;
@@ -605,7 +611,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $mode = kb_clean($_POST['license_mode'] ?? 'trial', 20);
         $key = kb_clean($_POST['license_key'] ?? '', 500);
-        $generatorUrl = kb_clean($_POST['license_generator_url'] ?? '', 500);
+        // Server lisensi default: https://bridge.bayarkuy.web.id
+        // (field license_server_url; field lama license_generator_url
+        // tetap dibaca sebagai fallback bila diisi).
+        $serverUrl = kb_clean($_POST['license_server_url'] ?? $_POST['license_generator_url'] ?? 'https://bridge.bayarkuy.web.id', 500);
+        $generatorUrl = $serverUrl;
         $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
         $license = null;
         if ($mode === 'key') {
@@ -624,7 +634,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $license = ['key' => $trialKey, 'status' => 'trial', 'expires_at' => date('Y-m-d H:i:s', time() + 14 * 86400), 'trial' => true];
         }
         if ($generatorUrl !== '' && !filter_var($generatorUrl, FILTER_VALIDATE_URL)) {
-            $errors[] = 'URL generator lisensi tidak valid.';
+            $errors[] = 'URL server lisensi tidak valid.';
         }
         if (!$errors && $license !== null) {
             try {
@@ -639,7 +649,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute([':k' => 'license_expires_at', ':v' => $license['expires_at']]);
                 }
                 if ($generatorUrl !== '') {
-                    $stmt->execute([':k' => 'license_generator_url', ':v' => $generatorUrl]);
+                    $stmt->execute([':k' => 'license_server_url', ':v' => $generatorUrl]);
+                    $stmt->execute([':k' => 'license_generator_url', ':v' => rtrim($generatorUrl, '/') . '/issue-token.php']);
                 }
                 try {
                     $pdo->prepare('INSERT INTO licenses (license_key, product_slug, domain, expires_at, status, last_verified_at) VALUES (:k, \'kebell-download\', :d, :e, :s, NOW()) ON DUPLICATE KEY UPDATE expires_at = VALUES(expires_at), status = VALUES(status), last_verified_at = VALUES(last_verified_at)')
@@ -677,7 +688,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'allow_registration' => !empty($_POST['allow_registration']) ? '1' : '0',
         ];
         if ($site['site_url'] !== '' && !filter_var($site['site_url'], FILTER_VALIDATE_URL)) {
-            $errors[] = 'URL situs tidak valid (contoh: https://download.namadomain.com).';
+            $errors[] = 'URL situs tidak valid.';
         }
         if ($site['contact_email'] !== '' && !filter_var($site['contact_email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Email kontak tidak valid.';
@@ -796,22 +807,21 @@ if ($step === 1) {
             $allOk = false;
         }
     }
-    echo '<div class="card"><h1>Selamat datang di Kebell Download</h1>'
-        . '<p>Wizard ini akan menghubungkan website ke database MySQL, mengimpor tabel dan data awal, membuat akun admin, dan mengatur situs — khusus untuk hosting cPanel (PHP + MySQL, tanpa Node.js).</p>'
-        . '<p class="muted">Yang kamu butuhkan sebelum mulai: database MySQL yang sudah dibuat di cPanel &gt; MySQL Databases, lengkap dengan user-nya. Nama database di cPanel biasanya berawalan username, contoh <code>username_kebell</code>.</p>'
-        . '<h2>Cek Persyaratan Server</h2><table><tr><th>Persyaratan</th><th>Status</th><th>Keterangan</th></tr>';
+    echo '<div class="card"><h1>Selamat Datang</h1>'
+        . '<p class="muted">Siapkan database MySQL dari cPanel dulu.</p>'
+        . '<h2>Cek Server</h2><table><tr><th>Persyaratan</th><th>Status</th><th>Keterangan</th></tr>';
     foreach ($checks as $c) {
         echo '<tr><td>' . kb_esc($c[0]) . '</td><td class="' . ($c[1] ? 'pass' : 'fail') . '">' . ($c[1] ? 'OK' : 'Gagal') . '</td><td>' . kb_esc($c[2]) . '</td></tr>';
     }
     echo '</table>';
     if (!$allOk) {
-        echo '<div class="err">Ada persyaratan yang belum terpenuhi. Perbaiki dulu di cPanel (aktifkan ekstensi di Select PHP Version, periksa hak akses folder), lalu muat ulang halaman ini.</div>';
+        echo '<div class="err">Ada syarat belum terpenuhi. Perbaiki di cPanel, lalu muat ulang.</div>';
     }
     echo '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="1">'
-        . '<button class="btn" type="submit" ' . ($allOk ? '' : 'disabled') . '>Lanjut ke Koneksi Database →</button></form></div>';
+        . '<button class="btn" type="submit" ' . ($allOk ? '' : 'disabled') . '>Lanjut →</button></form></div>';
 } elseif ($step === 2) {
-    echo '<div class="card"><h1>Langkah 2 — Koneksi Database</h1>'
-        . '<p class="muted">Isi dengan data dari cPanel &gt; MySQL Databases. Password database tidak disimpan di log dan tidak ditampilkan di halaman hasil.</p>'
+    echo '<div class="card"><h1>Koneksi Database</h1>'
+        . '<p class="muted">Isi data dari cPanel → MySQL Databases.</p>'
         . '<form method="post" id="dbForm">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="2">'
         . '<label for="db_host">Host database</label><input id="db_host" name="db_host" value="' . kb_esc($db['host']) . '" required maxlength="255">'
@@ -839,22 +849,22 @@ if ($step === 1) {
         . '});</script>';
 } elseif ($step === 3) {
     $attempt = $session['import_attempt'] ?? null;
-    echo '<div class="card"><h1>Langkah 3 — Import Database</h1>'
-        . '<p class="muted">Database <strong>' . kb_esc($db['name']) . '</strong> di host <strong>' . kb_esc($db['host']) . '</strong> sudah terhubung. Pilih cara import:</p>';
+    echo '<div class="card"><h1>Import Database</h1>'
+        . '<p class="muted">Database <strong>' . kb_esc($db['name']) . '</strong> terhubung. Pilih cara import:</p>';
     if ($attempt) {
         echo '<div class="ok">Import terakhir: ' . (int)$attempt['tables'] . ' tabel dibuat, ' . (int)$attempt['rows'] . ' baris disisipkan, ' . (int)$attempt['statements'] . ' pernyataan dijalankan.</div>';
     }
     echo '<form method="post" enctype="multipart/form-data">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="3">'
-        . '<p><label><input type="radio" name="import_mode" value="auto" checked> <strong>Import otomatis</strong> — pakai <code>database/schema.sql</code> + <code>database/seed.sql</code> dari server (12 tabel, 12 APK, 8 kategori).</label></p>'
-        . '<p><label><input type="radio" name="import_mode" value="upload"> <strong>Upload file .sql sendiri</strong> — maksimal 10 MB, hanya pernyataan CREATE / INSERT / ALTER / SET / USE yang diizinkan.</label></p>'
+        . '<p><label><input type="radio" name="import_mode" value="auto" checked> <strong>Import otomatis</strong> — schema.sql + seed.sql (12 tabel, 12 APK).</label></p>'
+        . '<p><label><input type="radio" name="import_mode" value="upload"> <strong>Upload .sql sendiri</strong> — maks 10 MB.</label></p>'
         . '<label for="sql_file">File .sql (hanya bila memilih upload)</label><input id="sql_file" name="sql_file" type="file" accept=".sql">'
         . '<p><button class="btn" type="submit">Jalankan Import →</button> <a class="btn btn-ghost" href="index.php?step=2">← Kembali</a></p>'
         . '</form>'
-        . '<p class="muted">Pernyataan berbahaya (DROP DATABASE, GRANT, DELETE, TRUNCATE, dan sejenisnya) ditolak sebelum dieksekusi. File upload dihapus dari server setelah import selesai.</p></div>';
+        . '<p class="muted">Pernyataan berbahaya ditolak otomatis.</p></div>';
 } elseif ($step === 4) {
-    echo '<div class="card"><h1>Langkah 4 — Buat Akun Admin</h1>'
-        . '<p class="muted">Akun ini untuk masuk panel admin tersembunyi. Password disimpan dengan <code>password_hash()</code>, bukan teks asli.</p>'
+    echo '<div class="card"><h1>Buat Admin</h1>'
+        . '<p class="muted">Password disimpan dengan <code>password_hash()</code>.</p>'
         . '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="4">'
         . '<label for="admin_user">Username admin</label><input id="admin_user" name="admin_user" value="' . kb_esc($admin['username']) . '" required maxlength="100">'
@@ -866,51 +876,51 @@ if ($step === 1) {
         . '</form></div>';
 } elseif ($step === 5) {
     $lic = $session['license'] ?? null;
-    echo '<div class="card"><h1>Langkah 5 — Lisensi (Opsional)</h1>'
-        . '<p class="muted">Lisensi mengaktifkan panel admin. Bila lisensi tidak valid atau kedaluwarsa, panel admin diblokir, tetapi situs publik tetap tampil dengan banner "Lisensi tidak valid". Kunci resmi diverifikasi tanda tangannya di <code>php/license.php</code> (HMAC-SHA256 / Ed25519, cek domain, cek masa berlaku, cache 6 jam).</p>';
+    echo '<div class="card"><h1>Lisensi</h1>'
+        . '<p class="muted">Opsional. Tanpa lisensi valid, panel admin diblokir.</p>';
     if ($lic) {
         echo '<div class="ok">Lisensi tersimpan: <code>' . kb_esc($lic['key']) . '</code> (' . kb_esc($lic['status']) . ($lic['expires_at'] ? ', berlaku sampai ' . kb_esc($lic['expires_at']) : '') . ').</div>';
     }
     echo '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="5">'
-        . '<p><label><input type="radio" name="license_mode" value="trial" checked> <strong>Pakai trial 14 hari</strong> — kunci trial dibuat lokal di server ini (tanpa tanda tangan generator), berlaku 14 hari untuk domain apa pun. Ganti dengan kunci resmi sebelum habis, lewat panel admin.</label></p>'
-        . '<p><label><input type="radio" name="license_mode" value="key"> <strong>Saya punya kunci lisensi</strong> — tempel kunci resmi (format KB1.… atau TRIAL-…).</label></p>'
+        . '<p><label><input type="radio" name="license_mode" value="trial" checked> <strong>Trial 14 hari</strong> — kunci dibuat lokal, ganti sebelum habis.</label></p>'
+        . '<p><label><input type="radio" name="license_mode" value="key"> <strong>Punya kunci</strong> — tempel kunci resmi (KB1.… / TRIAL-…).</label></p>'
         . '<label for="license_key">Kunci lisensi (bila memilih "Saya punya kunci")</label><input id="license_key" name="license_key" maxlength="500" placeholder="KB1.… atau TRIAL-…">'
-        . '<label for="license_generator_url">URL generator / aktivasi lisensi (opsional)</label><input id="license_generator_url" name="license_generator_url" type="url" maxlength="500" placeholder="https://lisensi.namadomain.com/activate">'
+        . '<label for="license_server_url">Server lisensi</label><input id="license_server_url" name="license_server_url" type="url" maxlength="500" value="https://bridge.bayarkuy.web.id">'
         . '<p><button class="btn" type="submit">Simpan Lisensi &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=4">← Kembali</a></p>'
         . '</form></div>';
 } elseif ($step === 6) {
-    echo '<div class="card"><h1>Langkah 6 — Pengaturan Situs</h1>'
+    echo '<div class="card"><h1>Pengaturan Situs</h1>'
         . '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="6">'
         . '<label for="site_name2">Nama web</label><input id="site_name2" name="site_name" value="' . kb_esc($site['site_name']) . '" required maxlength="100">'
         . '<label for="site_tagline">Tagline</label><input id="site_tagline" name="site_tagline" value="' . kb_esc($site['site_tagline']) . '" maxlength="200">'
-        . '<label for="site_url">URL situs (contoh: https://download.namadomain.com)</label><input id="site_url" name="site_url" type="url" value="' . kb_esc($site['site_url']) . '" maxlength="500" placeholder="https://…">'
+        . '<label for="site_url">URL situs</label><input id="site_url" name="site_url" type="url" value="' . kb_esc($site['site_url']) . '" maxlength="500" placeholder="https://…">'
         . '<label for="contact_email">Email kontak</label><input id="contact_email" name="contact_email" type="email" value="' . kb_esc($site['contact_email']) . '" maxlength="200">'
-        . '<p><label><input type="checkbox" name="allow_registration" value="1"' . ($site['allow_registration'] === '1' ? ' checked' : '') . '> Izinkan pendaftaran pengunjung (disimpan sebagai pengaturan; tidak ada akun publik yang dibuat otomatis)</label></p>'
+        . '<p><label><input type="checkbox" name="allow_registration" value="1"' . ($site['allow_registration'] === '1' ? ' checked' : '') . '> Izinkan pendaftaran pengunjung</label></p>'
         . '<p><button class="btn" type="submit">Simpan Pengaturan →</button> <a class="btn btn-ghost" href="index.php?step=5">← Kembali</a></p>'
         . '</form></div>';
 } else {
     $done = !empty($_GET['done']) || !empty($session['done']);
     $report = $session['import']['report'] ?? ['tables' => 0, 'rows' => 0];
-    echo '<div class="card"><h1>Langkah 7 — ' . ($done ? 'Instalasi Selesai' : 'Siap Diselesaikan') . '</h1>';
+    echo '<div class="card"><h1>' . ($done ? 'Selesai' : 'Siap Diselesaikan') . '</h1>';
     if (!$done) {
-        echo '<p>Ringkasan (tanpa password dan tanpa kredensial lengkap):</p>'
+        echo '<p class="muted">Ringkasan:</p>'
             . '<table><tr><th>Item</th><th>Nilai</th></tr>'
             . '<tr><td>Database</td><td>' . kb_esc($db['name']) . ' di ' . kb_esc($db['host']) . ':' . (int)$db['port'] . '</td></tr>'
             . '<tr><td>Import</td><td>' . (int)$report['tables'] . ' tabel dibuat, ' . (int)$report['rows'] . ' baris disisipkan</td></tr>'
             . '<tr><td>Admin</td><td>' . kb_esc($admin['username']) . '</td></tr>'
             . '<tr><td>Nama situs</td><td>' . kb_esc($site['site_name']) . '</td></tr>'
             . '<tr><td>Lisensi</td><td>' . kb_esc((string)(($session['license']['key'] ?? '') . ' (' . ($session['license']['status'] ?? '-') . ($session['license']['expires_at'] ? ', sampai ' . $session['license']['expires_at'] : '') . ')')) . '</td></tr></table>'
-            . '<p class="muted">Menekan tombol di bawah akan menulis <code>php/config.php</code>, membuat <code>install.lock</code>, dan mengunci folder <code>install/</code>.</p>'
+            . '<p class="muted">Tombol di bawah menulis config, membuat install.lock, dan mengunci install/.</p>'
             . '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="7">'
             . '<button class="btn" type="submit">Selesaikan &amp; Kunci Installer</button> <a class="btn btn-ghost" href="index.php?step=6">← Kembali</a></form>';
     } else {
-        echo '<div class="ok">Instalasi berhasil. Konfigurasi tersimpan, installer sudah terkunci.</div>'
-            . '<p>Ringkasan: situs <strong>' . kb_esc($site['site_name']) . '</strong>, database <strong>' . kb_esc($db['name']) . '</strong>, admin <strong>' . kb_esc($admin['username']) . '</strong>. Password tidak ditampilkan di halaman ini.</p>'
+        echo '<div class="ok">Instalasi berhasil. Installer terkunci.</div>'
+            . '<p>Situs <strong>' . kb_esc($site['site_name']) . '</strong>, database <strong>' . kb_esc($db['name']) . '</strong>, admin <strong>' . kb_esc($admin['username']) . '</strong>.</p>'
             . '<p><a class="btn" href="../">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p>'
             . '<h2>Kunci Installer</h2>'
-            . '<p class="muted">Folder <code>install/</code> sudah dikunci dengan <code>.htaccess</code> (Require all denied) dan <code>install.lock</code> sudah dibuat. Untuk keamanan maksimal, <strong>hapus folder <code>install/</code></strong> lewat File Manager cPanel. Bila suatu saat perlu menginstal ulang, hapus <code>install.lock</code> + <code>php/config.php</code> lalu upload ulang folder <code>install/</code>.</p>'
+            . '<p class="muted">Hapus folder <code>install/</code> di File Manager untuk keamanan maksimal.</p>'
             . '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="action" value="lock">'
             . '<button class="btn btn-ghost" type="submit">Kunci Installer Lagi</button></form>';
     }

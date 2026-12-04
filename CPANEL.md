@@ -222,3 +222,5 @@ Kalau database belum diisi, situs tetap jalan:
 | Download tidak jalan | Link di admin harus `https://...`, cek `.htaccess` |
 | CSS tidak termuat | Pastikan folder `css/` ter-upload, cek cache browser |
 | HTTPS redirect loop | Matikan dulu Force HTTPS, pastikan SSL sudah aktif |
+
+> Server lisensi default: https://bridge.bayarkuy.web.id (kunci `license_server_url`, bisa diubah lewat env `KEBELL_LICENSE_SERVER_URL`).

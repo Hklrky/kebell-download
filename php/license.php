@@ -15,7 +15,8 @@
  *      (license_cache_until / license_cache_status) + kolom
  *      licenses.last_verified_at, supaya tidak verifikasi tiap request.
  *   5. Halaman aktivasi: form masukkan kunci + tombol aktivasi
- *      online ke URL generator (settings license_generator_url),
+ *      online ke server lisensi (license_server_url, default
+ *      https://bridge.bayarkuy.web.id, endpoint issue-token.php),
  *      fallback verifikasi offline dengan public key.
  *   6. Aturan pakai: panel admin DIBLOKIR bila lisensi tidak valid,
  *      situs publik TETAP TAMPIL dengan banner "Lisensi tidak valid"
@@ -97,6 +98,45 @@ function kebell_license_settings(PDO $pdo): array
     } catch (Throwable $e) {
         return [];
     }
+}
+
+/**
+ * URL dasar server lisensi. Urutan: settings license_server_url ->
+ * config license_server_url -> env KEBELL_LICENSE_SERVER_URL ->
+ * default https://bridge.bayarkuy.web.id. Bila semuanya kosong /
+ * tidak valid, kembali ke default (bukan string kosong), supaya
+ * panggilan verify/activate/issue-token selalu punya tujuan.
+ * license_generator_url lama (bila berisi URL dasar tanpa .php)
+ * dipakai sebagai fallback sebelum default.
+ */
+function kebell_license_server_url(?PDO $pdo = null): string
+{
+    $url = '';
+    if ($pdo !== null) {
+        $settings = kebell_license_settings($pdo);
+        $url = trim((string)($settings['license_server_url'] ?? ''));
+    }
+    if ($url === '') {
+        $cfg = kebell_config();
+        $url = trim((string)($cfg['license_server_url'] ?? ''));
+    }
+    if ($url === '' && $pdo !== null) {
+        $settings = kebell_license_settings($pdo);
+        $legacy = trim((string)($settings['license_generator_url'] ?? ''));
+        if ($legacy !== '' && !str_ends_with(strtolower($legacy), '.php') && filter_var($legacy, FILTER_VALIDATE_URL)) {
+            $url = $legacy;
+        }
+    }
+    if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
+        $url = 'https://bridge.bayarkuy.web.id';
+    }
+    return rtrim($url, '/');
+}
+
+/** Endpoint server lisensi: verify.php / activate.php / issue-token.php. */
+function kebell_license_endpoint(string $file, ?PDO $pdo = null): string
+{
+    return kebell_license_server_url($pdo) . '/' . ltrim($file, '/');
 }
 
 function kebell_license_public_key(PDO $pdo): string
@@ -452,14 +492,17 @@ function kebell_license_get_token(?PDO $pdo = null, bool $force = false): ?array
         }
     }
     $domain = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
-    $url = (string)($settings['license_generator_url'] ?? '');
-    // 1) Minta token ke server lisensi (online).
+    // 1) Minta token ke server lisensi (online): POST ke
+    //    <license_server_url>/issue-token.php (default:
+    //    https://bridge.bayarkuy.web.id/issue-token.php).
+    $url = kebell_license_endpoint('issue-token.php', $pdo);
     if ($url !== '' && filter_var($url, FILTER_VALIDATE_URL)) {
         $payload = json_encode([
-            'action' => 'token',
             'license_key' => (string)($settings['license_key'] ?? ''),
+            'product_slug' => 'kebell-download',
             'domain' => $domain,
-            'product' => 'kebell-download',
+            'resource' => 'download:kebell-download',
+            'ttl_seconds' => KEBELL_LICENSE_TOKEN_SECONDS,
             'version' => kebell_license_product_version(),
         ], JSON_UNESCAPED_SLASHES);
         $ctx = stream_context_create(['http' => [
@@ -722,24 +765,24 @@ function kebell_license_save(PDO $pdo, string $key, string $generatorUrl = ''): 
 
 /**
  * Aktivasi online: kirim kunci + domain ke URL generator
- * (settings license_generator_url). Generator yang sehat membalas
+ * (settings license_server_url, endpoint /activate.php). Generator yang sehat membalas
  * JSON {"ok":true,"license_key":"KB1.…"} — kunci balasan itu yang
  * disimpan. Bila generator tidak bisa dihubungi / menolak, fallback
  * ke verifikasi offline dengan public key (kebell_license_save).
  */
 function kebell_license_activate_online(PDO $pdo, string $key): array
 {
-    $settings = kebell_license_settings($pdo);
-    $url = (string)($settings['license_generator_url'] ?? '');
+    // Aktivasi online: POST ke <license_server_url>/activate.php
+    // (default: https://bridge.bayarkuy.web.id/activate.php).
+    $url = kebell_license_endpoint('activate.php', $pdo);
     if ($url === '' || !filter_var($url, FILTER_VALIDATE_URL)) {
         return kebell_license_save($pdo, $key);
     }
     $payload = json_encode([
         'license_key' => $key,
+        'product_slug' => 'kebell-download',
         'domain' => strtolower((string)($_SERVER['HTTP_HOST'] ?? '')),
-        'product' => 'kebell-download',
         'version' => kebell_license_product_version(),
-        'action' => 'activate',
     ], JSON_UNESCAPED_SLASHES);
     $ctx = stream_context_create(['http' => [
         'method' => 'POST',
@@ -756,10 +799,12 @@ function kebell_license_activate_online(PDO $pdo, string $key): array
         return $saved;
     }
     $data = json_decode($raw, true);
-    if (!is_array($data) || empty($data['license_key'])) {
+    // activate.php membalas {ok:true, code:'activated'|'already_covered'|
+    // 'already_active', ...} TANPA license_key — ok:true sudah cukup.
+    if (!is_array($data) || empty($data['ok'])) {
         $saved = kebell_license_save($pdo, $key);
         $saved['online'] = false;
-        $saved['note'] = 'Generator tidak membalas kunci yang valid — dipakai verifikasi offline dengan public key.';
+        $saved['note'] = 'Server lisensi menolak aktivasi (' . (string)($data['message'] ?? 'tanpa pesan') . ') — dipakai verifikasi offline dengan public key.';
         return $saved;
     }
     // Bila generator mengirim manifest integritas yang ditandatangani,
@@ -767,8 +812,9 @@ function kebell_license_activate_online(PDO $pdo, string $key): array
     if (!empty($data['integrity_manifest']) && is_array($data['integrity_manifest'])) {
         @file_put_contents(dirname(__DIR__) . '/php/integrity.json', (string)json_encode($data['integrity_manifest'], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
     }
-    $saved = kebell_license_save($pdo, (string)$data['license_key']);
+    $saved = kebell_license_save($pdo, $key);
     $saved['online'] = true;
+    $saved['code'] = (string)($data['code'] ?? 'activated');
     return $saved;
 }
 
@@ -843,7 +889,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
             . '<label for="license_key">Kunci lisensi (KB1.… atau TRIAL-…)</label>'
             . '<input id="license_key" name="license_key" required maxlength="500" placeholder="KB1.…">'
             . '<p><button class="btn" type="submit">Aktifkan Lisensi</button></p></form>'
-            . '<p class="muted">Tombol ini mencoba aktivasi online ke URL generator (pengaturan license_generator_url) bila diisi; bila generator tidak bisa dihubungi, dipakai verifikasi offline dengan public key. Kunci trial (TRIAL-…) hanya dicek masa berlakunya (14 hari).</p>'
+            . '<p class="muted">Aktivasi online ke server lisensi (license_server_url, default https://bridge.bayarkuy.web.id). Bila tidak bisa dihubungi, dipakai verifikasi offline.</p>'
             . '<p class="muted">Tanpa lisensi yang valid, panel admin diblokir — situs publik tetap tampil dengan banner "Lisensi tidak valid". Pemeriksaan lisensi di sisi server tidak bisa 100% anti-crack; kunci generator (private key) jangan pernah disimpan di server ini.</p>';
     }
     echo '<p><a href="../">← Kembali ke situs</a></p></div></div></body></html>';
