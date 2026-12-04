@@ -1,0 +1,457 @@
+/* Kebell Download — js/app.js (halaman publik)
+   Data: localStorage 'kebell_download_v1', seed dari data/apps.json.
+   Coba php/api.php dulu; kalau gagal, pakai apps.json (mode statis). */
+(function () {
+  'use strict';
+  var S = window.KebellSecurity;
+  var KEY = 'kebell_download_v1';
+  var FAV_KEY = 'kebell_favorites_v1';
+  var HIST_KEY = 'kebell_history_v1';
+  var COMPARE_KEY = 'kebell_compare_v1';
+  var SETTINGS_KEY = 'kebell_settings_v1';
+  var VISITOR_KEY = 'kebell_visitor_v1';
+
+  var state = {
+    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#22c55e', accent2: '#a3e635' } },
+    q: '', category: 'semua', sort: 'downloads', view: 'grid',
+    minRating: 0, maxSize: 0, onlyFeatured: false, onlyNew: false, onlyFav: false,
+    page: 1, perPage: 12, favorites: [], history: [], compare: [],
+    dataSaver: false, source: 'local'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function loadJSON(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function saveJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* penyimpanan penuh */ }
+  }
+  function fmtNum(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + ' jt';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + ' rb';
+    return String(n);
+  }
+  function fmtDate(d) {
+    try { return new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; }
+  }
+  function stars(rating) {
+    var full = Math.round(Number(rating) || 0), out = '';
+    for (var i = 1; i <= 5; i++) out += i <= full ? '★' : '☆';
+    return out;
+  }
+  function esc(v) { return S.escapeHTML(v); }
+  function getVisitorToken() {
+    var t = loadJSON(VISITOR_KEY, null);
+    if (!t) { t = S.randomToken(16); saveJSON(VISITOR_KEY, t); }
+    return t;
+  }
+  function toast(msg) {
+    var box = $('toastBox'); if (!box) return;
+    var el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(function () { el.classList.add('show'); }, 10);
+    setTimeout(function () { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 300); }, 3000);
+  }
+  window.KebellToast = toast;
+
+  function saveState() {
+    saveJSON(KEY, { apps: state.apps, categories: state.categories, site: state.site, savedAt: new Date().toISOString() });
+  }
+  function saveFavs() { saveJSON(FAV_KEY, state.favorites); }
+  function saveHistory() { saveJSON(HIST_KEY, state.history.slice(0, 50)); }
+  function saveCompare() { saveJSON(COMPARE_KEY, state.compare); }
+
+  function seedFromJson(data) {
+    state.apps = (data.apps || []).filter(function (a) { return a.active !== false; });
+    state.categories = data.categories || [];
+    if (data.site) state.site = Object.assign(state.site, data.site);
+    saveState();
+  }
+
+  function loadData() {
+    state.favorites = loadJSON(FAV_KEY, []);
+    state.history = loadJSON(HIST_KEY, []);
+    state.compare = loadJSON(COMPARE_KEY, []);
+    var saved = loadJSON(KEY, null);
+    var settings = loadJSON(SETTINGS_KEY, null);
+    if (settings) state.site = Object.assign(state.site, settings);
+    // Coba API server dulu, fallback ke JSON statis.
+    fetch('php/api.php?action=list', { signal: AbortSignal.timeout(2500) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok && Array.isArray(d.apps) && d.apps.length) {
+          state.source = 'server';
+          state.apps = d.apps.map(normalizeServerApp);
+          renderAll();
+        } else { throw new Error('api kosong'); }
+      })
+      .catch(function () {
+        if (saved && saved.apps && saved.apps.length) {
+          state.apps = saved.apps; state.categories = saved.categories || []; state.site = Object.assign(state.site, saved.site || {});
+          renderAll();
+        } else {
+          fetch('data/apps.json').then(function (r) { return r.json(); }).then(function (data) {
+            seedFromJson(data); renderAll();
+          }).catch(function () { renderAll(); });
+        }
+      });
+    if (saved && saved.apps) { state.apps = saved.apps; state.categories = saved.categories || []; }
+  }
+  function normalizeServerApp(a) {
+    return {
+      id: a.slug || a.id, name: a.name, developer: a.developer, category: a.category_slug || a.category,
+      version: a.version, sizeMB: Number(a.size_mb || a.sizeMB || 0), sizeText: a.size_text || a.sizeText || '',
+      rating: Number(a.rating || 0), ratingCount: a.rating_count || a.ratingCount || 0,
+      downloads: Number(a.downloads || 0), views: Number(a.views || 0),
+      description: a.description, icon: a.icon, gradient: a.gradient,
+      tags: typeof a.tags === 'string' ? a.tags.split(',') : (a.tags || []),
+      minAndroid: a.min_android || a.minAndroid, featured: !!a.is_featured, isNew: !!a.is_new, isHot: !!a.is_hot,
+      active: a.is_active !== 0, updated: a.updated_at || a.updated,
+      downloadUrl: (a.links && a.links[0] && a.links[0].url) || a.downloadUrl || '',
+      mirrorUrl: a.mirrorUrl || ''
+    };
+  }
+
+  function filteredApps() {
+    var q = state.q.trim().toLowerCase();
+    var list = state.apps.filter(function (a) {
+      if (state.category !== 'semua' && a.category !== state.category) return false;
+      if (state.onlyFav && state.favorites.indexOf(a.id) === -1) return false;
+      if (state.onlyFeatured && !a.featured) return false;
+      if (state.onlyNew && !a.isNew) return false;
+      if (state.minRating && Number(a.rating) < state.minRating) return false;
+      if (state.maxSize && Number(a.sizeMB) > state.maxSize) return false;
+      if (q) {
+        var hay = (a.name + ' ' + a.description + ' ' + (a.developer || '') + ' ' + (a.tags || []).join(' ')).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    var sort = state.sort;
+    list.sort(function (a, b) {
+      if (sort === 'newest') return String(b.updated).localeCompare(String(a.updated));
+      if (sort === 'rating') return b.rating - a.rating;
+      if (sort === 'name') return String(a.name).localeCompare(String(b.name));
+      if (sort === 'size') return a.sizeMB - b.sizeMB;
+      if (sort === 'views') return b.views - a.views;
+      return b.downloads - a.downloads;
+    });
+    return list;
+  }
+
+  function badgeHtml(a) {
+    var out = '';
+    if (a.isNew) out += '<span class="badge badge-new">Baru</span>';
+    if (a.isHot) out += '<span class="badge badge-hot">Hot</span>';
+    if (a.featured) out += '<span class="badge badge-feat">Unggulan</span>';
+    return out;
+  }
+
+  function cardHtml(a) {
+    var fav = state.favorites.indexOf(a.id) !== -1;
+    var cmp = state.compare.indexOf(a.id) !== -1;
+    return '<article class="card" data-id="' + esc(a.id) + '">' +
+      '<div class="card-icon" style="background:' + esc(a.gradient || '') + '">' + esc(a.icon || '📦') + '</div>' +
+      '<div class="card-body"><h3>' + esc(a.name) + '</h3>' +
+      '<p class="card-meta">' + esc(a.developer || '') + ' • v' + esc(a.version) + ' • ' + esc(a.sizeText || (a.sizeMB + ' MB')) + '</p>' +
+      '<p class="card-rating" aria-label="Rating ' + esc(a.rating) + ' dari 5"><span class="stars">' + stars(a.rating) + '</span> ' + esc(a.rating) + ' (' + fmtNum(a.ratingCount) + ')</p>' +
+      '<p class="card-stats">⬇ ' + fmtNum(a.downloads) + ' unduhan • 👁 ' + fmtNum(a.views) + ' dilihat</p>' +
+      '<div class="card-badges">' + badgeHtml(a) + '</div>' +
+      '<p class="card-desc">' + esc(a.description) + '</p></div>' +
+      '<div class="card-actions">' +
+      '<button class="btn btn-primary" data-action="detail" data-id="' + esc(a.id) + '">Detail</button>' +
+      '<button class="btn btn-download" data-action="download" data-id="' + esc(a.id) + '">⬇ Unduh</button>' +
+      '<button class="btn btn-icon" data-action="fav" data-id="' + esc(a.id) + '" aria-label="Favorit">' + (fav ? '★' : '☆') + '</button>' +
+      '<button class="btn btn-icon" data-action="compare" data-id="' + esc(a.id) + '" aria-label="Bandingkan">' + (cmp ? '✓' : '+') + '</button>' +
+      '</div></article>';
+  }
+
+  function renderStats() {
+    var totalDl = state.apps.reduce(function (s, a) { return s + (Number(a.downloads) || 0); }, 0);
+    var totalViews = state.apps.reduce(function (s, a) { return s + (Number(a.views) || 0); }, 0);
+    var set = function (id, v) { var el = $(id); if (el) el.textContent = v; };
+    set('statApps', state.apps.length);
+    set('statDownloads', fmtNum(totalDl));
+    set('statViews', fmtNum(totalViews));
+    set('statCategories', state.categories.length);
+    set('statFav', state.favorites.length);
+  }
+
+  function renderSections() {
+    var byDl = state.apps.slice().sort(function (a, b) { return b.downloads - a.downloads; });
+    var byViews = state.apps.slice().sort(function (a, b) { return b.views - a.views; });
+    var byNew = state.apps.slice().sort(function (a, b) { return String(b.updated).localeCompare(String(a.updated)); });
+    var trending = state.apps.filter(function (a) { return a.isHot || a.featured; });
+    var mount = function (id, list, n) {
+      var el = $(id); if (!el) return;
+      el.innerHTML = list.slice(0, n || 4).map(cardHtml).join('') || '<p class="empty">Belum ada data.</p>';
+    };
+    mount('trendingGrid', trending, 4);
+    mount('popularGrid', byDl, 4);
+    mount('newGrid', byNew, 4);
+    mount('visitedGrid', byViews, 4);
+  }
+
+  function renderCategories() {
+    var wrap = $('categoryChips'); if (!wrap) return;
+    var chips = [{ id: 'semua', name: 'Semua', icon: '🏠' }].concat(state.categories);
+    wrap.innerHTML = chips.map(function (c) {
+      return '<button class="chip' + (state.category === c.id ? ' active' : '') + '" data-category="' + esc(c.id) + '">' + esc(c.icon || '') + ' ' + esc(c.name) + '</button>';
+    }).join('');
+  }
+
+  function renderList() {
+    var list = filteredApps();
+    var grid = $('appGrid'); if (!grid) return;
+    var totalPages = Math.max(1, Math.ceil(list.length / state.perPage));
+    if (state.page > totalPages) state.page = totalPages;
+    var pageItems = list.slice(0, state.page * state.perPage);
+    grid.className = state.view === 'list' ? 'grid list-view' : 'grid';
+    grid.innerHTML = pageItems.map(cardHtml).join('') || '<p class="empty">Tidak ada APK yang cocok. Coba kata kunci atau filter lain.</p>';
+    var count = $('resultCount'); if (count) count.textContent = list.length + ' APK ditemukan • Halaman ' + state.page + ' dari ' + totalPages;
+    var more = $('loadMoreBtn'); if (more) more.style.display = state.page < totalPages ? '' : 'none';
+    var cmpBar = $('compareBar'); if (cmpBar) cmpBar.style.display = state.compare.length ? '' : 'none';
+    var cmpCount = $('compareCount'); if (cmpCount) cmpCount.textContent = state.compare.length + ' dipilih (maks 3)';
+  }
+
+  function renderAnnouncement() {
+    var bar = $('announceBar');
+    if (!bar) return;
+    var msg = state.site.announcement || '';
+    if (msg) { bar.textContent = msg; bar.style.display = ''; } else { bar.style.display = 'none'; }
+  }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.site.theme && state.site.theme.accent ? '' : '');
+    var r = document.documentElement.style;
+    if (state.site.theme) { r.setProperty('--accent', state.site.theme.accent); r.setProperty('--accent2', state.site.theme.accent2 || '#a3e635'); }
+    var name = $('siteName'); if (name) name.textContent = state.site.name || 'Kebell Download';
+    var tag = $('siteTagline'); if (tag) tag.textContent = state.site.tagline || '';
+    document.title = (state.site.name || 'Kebell Download') + ' — ' + (state.site.tagline || 'Download APK Aman, Cepat, dan Gratis');
+  }
+  function applyMode() {
+    var dark = document.body.classList.contains('dark');
+    var btn = $('themeToggle'); if (btn) btn.textContent = dark ? '☀️ Terang' : '🌙 Gelap';
+    try { localStorage.setItem('kebell_theme_v1', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+
+  function renderAll() { applyTheme(); renderAnnouncement(); renderStats(); renderSections(); renderCategories(); renderList(); }
+
+  function findApp(id) { return state.apps.find(function (a) { return String(a.id) === String(id); }); }
+
+  var downloadLimiter = S.makeRateLimiter(10, 60000); // maks 10 klik unduh / menit
+  function doDownload(id, kind) {
+    var app = findApp(id); if (!app) return;
+    if (!downloadLimiter.allow()) { toast('Terlalu cepat, tunggu sebentar sebelum unduh lagi.'); return; }
+    var url = kind === 'mirror' ? (app.mirrorUrl || '') : (app.downloadUrl || '');
+    if (!url || !S.isSafeUrl(url)) { toast('Link unduh belum diatur admin untuk APK ini.'); return; }
+    app.downloads = (Number(app.downloads) || 0) + 1;
+    state.history.unshift({ id: app.id, name: app.name, at: new Date().toISOString(), kind: kind || 'download' });
+    saveState(); saveHistory();
+    renderStats(); renderList(); renderSections();
+    // Catat ke server bila tersedia (abaikan bila gagal)
+    fetch('php/api.php?action=download', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slug=' + encodeURIComponent(app.id) + '&kind=' + encodeURIComponent(kind || 'download') }).catch(function () {});
+    showDownloadProgress(app, url);
+  }
+
+  function showDownloadProgress(app, url) {
+    var modal = $('downloadModal'); if (!modal) { window.open(url, '_blank', 'noopener'); return; }
+    $('dlAppName').textContent = app.name;
+    var bar = $('dlBar'), pct = $('dlPct');
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+    var p = 0;
+    var timer = setInterval(function () {
+      p += Math.floor(Math.random() * 14) + 6;
+      if (p >= 100) { p = 100; clearInterval(timer); setTimeout(function () { modal.classList.remove('open'); window.open(url, '_blank', 'noopener'); toast('Unduhan ' + app.name + ' dimulai.'); }, 400); }
+      if (bar) bar.style.width = p + '%';
+      if (pct) pct.textContent = p + '%';
+    }, 180);
+  }
+
+  function openDetail(id) {
+    var app = findApp(id); if (!app) return;
+    app.views = (Number(app.views) || 0) + 1;
+    saveState();
+    fetch('php/api.php?action=view', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slug=' + encodeURIComponent(app.id) }).catch(function () {});
+    var fav = state.favorites.indexOf(app.id) !== -1;
+    $('detailTitle').textContent = app.name;
+    $('detailIcon').textContent = app.icon || '📦';
+    $('detailIcon').style.background = app.gradient || '';
+    $('detailMeta').textContent = (app.developer || '') + ' • v' + app.version + ' • ' + (app.sizeText || app.sizeMB + ' MB') + ' • ' + (app.minAndroid || '') + ' • Update ' + fmtDate(app.updated);
+    $('detailRating').innerHTML = '<span class="stars">' + stars(app.rating) + '</span> ' + esc(app.rating) + ' (' + fmtNum(app.ratingCount) + ' ulasan)';
+    $('detailDesc').textContent = app.description;
+    $('detailStats').textContent = '⬇ ' + fmtNum(app.downloads) + ' unduhan • 👁 ' + fmtNum(app.views) + ' dilihat';
+    $('detailTags').textContent = 'Tag: ' + (app.tags || []).join(', ');
+    $('detailBadges').innerHTML = badgeHtml(app);
+    $('detailDownloadBtn').setAttribute('data-id', app.id);
+    $('detailMirrorBtn').setAttribute('data-id', app.id);
+    $('detailMirrorBtn').style.display = app.mirrorUrl ? '' : 'none';
+    $('detailFavBtn').setAttribute('data-id', app.id);
+    $('detailFavBtn').textContent = fav ? '★ Favorit' : '☆ Favorit';
+    $('detailCopyBtn').setAttribute('data-id', app.id);
+    $('detailShareBtn').setAttribute('data-id', app.id);
+    var qr = $('detailQr');
+    if (qr) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(app.downloadUrl || location.href);
+    var modal = $('detailModal');
+    modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+    var crumb = $('breadcrumb'); if (crumb) crumb.innerHTML = '<a href="#" data-action="home">Beranda</a> &rsaquo; ' + esc(app.name);
+    renderStats(); renderList();
+  }
+  function closeModals() {
+    document.querySelectorAll('.modal.open').forEach(function (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); });
+  }
+
+  function openCompare() {
+    var apps = state.compare.map(findApp).filter(Boolean);
+    if (apps.length < 2) { toast('Pilih minimal 2 APK untuk membandingkan.'); return; }
+    var rows = [['Nama', 'name'], ['Versi', 'version'], ['Ukuran', 'sizeText'], ['Rating', 'rating'], ['Unduhan', 'downloads'], ['Dilihat', 'views'], ['Update', 'updated']];
+    var html = '<table class="compare-table"><tr><th></th>' + apps.map(function (a) { return '<th>' + esc(a.name) + '</th>'; }).join('') + '</tr>';
+    rows.forEach(function (row) {
+      html += '<tr><td>' + row[0] + '</td>' + apps.map(function (a) {
+        var v = a[row[1]];
+        if (row[1] === 'downloads' || row[1] === 'views') v = fmtNum(v);
+        return '<td>' + esc(v == null ? '-' : v) + '</td>';
+      }).join('') + '</tr>';
+    });
+    html += '</table>';
+    $('compareBody').innerHTML = html;
+    $('compareModal').classList.add('open');
+  }
+
+  function renderHistory() {
+    var el = $('historyList'); if (!el) return;
+    if (!state.history.length) { el.innerHTML = '<p class="empty">Belum ada riwayat unduhan.</p>'; return; }
+    el.innerHTML = state.history.map(function (h) {
+      return '<li>' + esc(h.name) + ' • ' + esc(h.kind || 'download') + ' • ' + new Date(h.at).toLocaleString('id-ID') + '</li>';
+    }).join('');
+  }
+  function renderFavorites() {
+    var el = $('favList'); if (!el) return;
+    var favs = state.apps.filter(function (a) { return state.favorites.indexOf(a.id) !== -1; });
+    el.innerHTML = favs.length ? favs.map(cardHtml).join('') : '<p class="empty">Belum ada favorit. Ketuk bintang di kartu APK.</p>';
+  }
+
+  function copyLink(id) {
+    var app = findApp(id); if (!app) return;
+    var link = app.downloadUrl || location.href;
+    var done = function () { toast('Link disalin: ' + app.name); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { fallbackCopy(link); done(); });
+    } else { fallbackCopy(link); done(); }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+  function shareApp(id) {
+    var app = findApp(id); if (!app) return;
+    var data = { title: app.name + ' — Kebell Download', text: app.name + ' v' + app.version + ' (' + app.sizeText + ')', url: app.downloadUrl || location.href };
+    if (navigator.share) { navigator.share(data).catch(function () {}); }
+    else { copyLink(id); }
+  }
+
+  function bind() {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-action]');
+      if (t) {
+        var action = t.getAttribute('data-action'), id = t.getAttribute('data-id');
+        if (action === 'download') { e.preventDefault(); doDownload(id, 'download'); }
+        else if (action === 'mirror') { e.preventDefault(); doDownload(id, 'mirror'); }
+        else if (action === 'detail') { e.preventDefault(); openDetail(id); }
+        else if (action === 'fav') {
+          var i = state.favorites.indexOf(id);
+          if (i === -1) { state.favorites.push(id); toast('Ditambahkan ke favorit.'); } else { state.favorites.splice(i, 1); toast('Dihapus dari favorit.'); }
+          saveFavs(); renderList(); renderFavorites(); renderStats();
+        }
+        else if (action === 'compare') {
+          var j = state.compare.indexOf(id);
+          if (j === -1) { if (state.compare.length >= 3) { toast('Maksimal 3 APK untuk dibandingkan.'); return; } state.compare.push(id); } else { state.compare.splice(j, 1); }
+          saveCompare(); renderList();
+        }
+        else if (action === 'copy') { copyLink(id); }
+        else if (action === 'share') { shareApp(id); }
+        else if (action === 'home') { e.preventDefault(); closeModals(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        else if (action === 'close-modal') { closeModals(); }
+        return;
+      }
+      var chip = e.target.closest('[data-category]');
+      if (chip) { state.category = chip.getAttribute('data-category'); state.page = 1; renderCategories(); renderList(); return; }
+      if (e.target.classList && e.target.classList.contains('modal')) closeModals();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeModals();
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); if (window.KebellAdmin) window.KebellAdmin.open(); }
+    });
+
+    var search = $('searchInput');
+    if (search) search.addEventListener('input', function () { state.q = search.value; state.page = 1; renderList(); });
+    var sort = $('sortSelect');
+    if (sort) sort.addEventListener('change', function () { state.sort = sort.value; state.page = 1; renderList(); });
+    var minR = $('minRating');
+    if (minR) minR.addEventListener('change', function () { state.minRating = Number(minR.value) || 0; state.page = 1; renderList(); });
+    var maxS = $('maxSize');
+    if (maxS) maxS.addEventListener('change', function () { state.maxSize = Number(maxS.value) || 0; state.page = 1; renderList(); });
+    var gridBtn = $('gridViewBtn'), listBtn = $('listViewBtn');
+    if (gridBtn) gridBtn.addEventListener('click', function () { state.view = 'grid'; renderList(); });
+    if (listBtn) listBtn.addEventListener('click', function () { state.view = 'list'; renderList(); });
+    var more = $('loadMoreBtn');
+    if (more) more.addEventListener('click', function () { state.page++; renderList(); });
+    var theme = $('themeToggle');
+    if (theme) theme.addEventListener('click', function () { document.body.classList.toggle('dark'); applyMode(); });
+    var saver = $('dataSaverToggle');
+    if (saver) saver.addEventListener('click', function () {
+      state.dataSaver = !state.dataSaver;
+      document.body.classList.toggle('data-saver', state.dataSaver);
+      saver.textContent = state.dataSaver ? '📶 Hemat Data: Aktif' : '📶 Hemat Data';
+      toast(state.dataSaver ? 'Mode hemat data aktif: gambar dan gradien dimatikan.' : 'Mode hemat data nonaktif.');
+    });
+    var printBtn = $('printBtn');
+    if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+    var favOnly = $('favOnlyBtn');
+    if (favOnly) favOnly.addEventListener('click', function () { state.onlyFav = !state.onlyFav; favOnly.classList.toggle('active', state.onlyFav); state.page = 1; renderList(); renderFavorites(); });
+    var histBtn = $('historyBtn');
+    if (histBtn) histBtn.addEventListener('click', function () { renderHistory(); $('historyModal').classList.add('open'); });
+    var cmpBtn = $('compareBtn');
+    if (cmpBtn) cmpBtn.addEventListener('click', openCompare);
+    var clearHist = $('clearHistoryBtn');
+    if (clearHist) clearHist.addEventListener('click', function () { state.history = []; saveHistory(); renderHistory(); toast('Riwayat dihapus.'); });
+    var exportHist = $('exportHistoryBtn');
+    if (exportHist) exportHist.addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify(state.history, null, 2)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'riwayat-unduhan-kebell.json'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    var logo = $('siteLogo');
+    if (logo) {
+      var clicks = 0, last = 0;
+      logo.addEventListener('click', function () {
+        var now = Date.now();
+        clicks = (now - last < 2000) ? clicks + 1 : 1; last = now;
+        if (clicks >= 5) { clicks = 0; if (window.KebellAdmin) window.KebellAdmin.open(); }
+      });
+    }
+    window.addEventListener('hashchange', function () {
+      if (location.hash === '#kebell-admin' && window.KebellAdmin) window.KebellAdmin.open();
+    });
+    if (location.hash === '#kebell-admin' && window.KebellAdmin) window.KebellAdmin.open();
+  }
+
+  window.KebellApp = {
+    state: state, renderAll: renderAll, renderList: renderList, renderCategories: renderCategories,
+    renderStats: renderStats, saveState: saveState, toast: toast, findApp: findApp, fmtNum: fmtNum,
+    getVisitorToken: getVisitorToken, openDetail: openDetail, doDownload: doDownload
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem('kebell_theme_v1'); } catch (e) {}
+    if (savedTheme === 'dark') document.body.classList.add('dark');
+    applyMode();
+    bind();
+    loadData();
+    renderHistory();
+    getVisitorToken();
+  });
+})();

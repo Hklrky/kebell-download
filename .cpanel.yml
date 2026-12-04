@@ -1,0 +1,12 @@
+# Kebell Download — Deployment cPanel (opsional)
+# File ini dipakai oleh fitur "Git Version Control" / deployment
+# di cPanel bila kamu menghubungkan repo Git. Kalau deploy manual
+# lewat File Manager, file ini boleh diabaikan.
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/username/public_html/
+    - /bin/cp -r index.html css js data php database $DEPLOYPATH/
+    - /bin/cp .htaccess $DEPLOYPATH/
+    - /bin/chmod 644 $DEPLOYPATH/index.html
+    - /bin/chmod 755 $DEPLOYPATH/php

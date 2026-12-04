@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kebell Download — Download APK Aman, Cepat, dan Gratis</title>
+<meta name="description" content="Kebell Download: kumpulan APK game, tools, sosial, musik, foto, dan edukasi. Download aman, cepat, dan gratis. Cek versi, ukuran, rating, dan jumlah unduhan sebelum mengunduh.">
+<meta name="keywords" content="download apk, apk game, apk tools, kebell download, download aplikasi android">
+<meta name="author" content="Kebell Download">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Kebell Download — Download APK Aman, Cepat, dan Gratis">
+<meta property="og:description" content="Kumpulan APK pilihan: game, tools, sosial, musik, foto, dan edukasi.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#22c55e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com; font-src 'self'; connect-src 'self'; frame-ancestors 'self'">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#appGrid">Lewati ke daftar APK</a>
+<div class="announce" id="announceBar" role="status"></div>
+<header class="site-header">
+  <div class="container header-inner">
+    <button class="logo" id="siteLogo" aria-label="Kebell Download — beranda">
+      <span class="logo-mark" aria-hidden="true">📦</span>
+      <span><span id="siteName">Kebell Download</span><small id="siteTagline">Download APK Aman, Cepat, dan Gratis</small></span>
+    </button>
+    <div class="search-box" role="search">
+      <label for="searchInput" class="sr-only" style="position:absolute;left:-999px">Cari APK</label>
+      <input type="search" id="searchInput" placeholder="Cari APK, game, tools…" autocomplete="off" aria-label="Cari APK">
+    </div>
+    <nav class="header-actions" aria-label="Aksi cepat">
+      <button class="btn" id="favOnlyBtn" aria-pressed="false">★ Favorit</button>
+      <button class="btn" id="historyBtn">🕘 Riwayat</button>
+      <button class="btn" id="dataSaverToggle">📶 Hemat Data</button>
+      <button class="btn" id="printBtn">🖨️ Cetak</button>
+      <button class="btn" id="themeToggle">🌙 Gelap</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <p class="breadcrumb" id="breadcrumb"><a href="#" data-action="home" style="color:#bbf7d0">Beranda</a></p>
+      <h1>Download APK Aman,<br>Cepat, dan <span>Gratis</span>.</h1>
+      <p id="heroText">Semua APK di sini sudah dicek manual: versi terbaru, ukuran jelas, rating asli, dan link unduh yang bisa kamu atur sendiri. Tanpa ribet, tanpa daftar.</p>
+      <div class="hero-cta">
+        <a class="btn btn-download" href="#appGrid">⬇ Jelajahi APK</a>
+        <a class="btn" href="#trending" style="color:#f0fdf4">🔥 Lihat Trending</a>
+      </div>
+      <div class="stats" role="region" aria-label="Statistik situs">
+        <div class="stat"><b id="statApps">0</b><span>Total APK</span></div>
+        <div class="stat"><b id="statDownloads">0</b><span>Total Unduhan</span></div>
+        <div class="stat"><b id="statViews">0</b><span>Total Dilihat</span></div>
+        <div class="stat"><b id="statCategories">0</b><span>Kategori</span></div>
+        <div class="stat"><b id="statFav">0</b><span>Favorit Saya</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <section id="trending" aria-labelledby="trendingTitle">
+      <h2 id="trendingTitle">🔥 Trending Hari Ini</h2>
+      <p class="section-sub">APK unggulan dan paling ramai dibicarakan.</p>
+      <div class="grid" id="trendingGrid"></div>
+    </section>
+
+    <section aria-labelledby="popularTitle">
+      <h2 id="popularTitle">🏆 Terpopuler</h2>
+      <p class="section-sub">Diurutkan berdasarkan jumlah unduhan terbanyak.</p>
+      <div class="grid" id="popularGrid"></div>
+    </section>
+
+    <section aria-labelledby="newTitle">
+      <h2 id="newTitle">🆕 Terbaru</h2>
+      <p class="section-sub">APK yang baru diperbarui.</p>
+      <div class="grid" id="newGrid"></div>
+    </section>
+
+    <section aria-labelledby="visitedTitle">
+      <h2 id="visitedTitle">👁️ Paling Banyak Dikunjungi</h2>
+      <p class="section-sub">Halaman detail yang paling sering dibuka.</p>
+      <div class="grid" id="visitedGrid"></div>
+    </section>
+
+    <section aria-labelledby="allTitle">
+      <h2 id="allTitle">📦 Semua APK</h2>
+      <p class="section-sub">Cari, filter, dan urutkan sesuai kebutuhanmu.</p>
+      <div class="chips" id="categoryChips" role="group" aria-label="Filter kategori"></div>
+      <div class="toolbar">
+        <label for="sortSelect">Urutkan:</label>
+        <select id="sortSelect" aria-label="Urutkan APK">
+          <option value="downloads">Terpopuler (Unduhan)</option>
+          <option value="views">Paling Banyak Dikunjungi</option>
+          <option value="newest">Terbaru</option>
+          <option value="rating">Rating Tertinggi</option>
+          <option value="name">Nama A–Z</option>
+          <option value="size">Ukuran Terkecil</option>
+        </select>
+        <label for="minRating">Rating min:</label>
+        <select id="minRating" aria-label="Rating minimal">
+          <option value="0">Semua</option>
+          <option value="4">4★ ke atas</option>
+          <option value="4.5">4.5★ ke atas</option>
+          <option value="4.8">4.8★ ke atas</option>
+        </select>
+        <label for="maxSize">Ukuran maks:</label>
+        <select id="maxSize" aria-label="Ukuran maksimal">
+          <option value="0">Semua</option>
+          <option value="50">≤ 50 MB</option>
+          <option value="100">≤ 100 MB</option>
+          <option value="200">≤ 200 MB</option>
+        </select>
+        <button class="btn" id="gridViewBtn">▦ Grid</button>
+        <button class="btn" id="listViewBtn">☰ List</button>
+      </div>
+      <p id="resultCount" role="status"></p>
+      <div class="grid" id="appGrid"></div>
+      <div class="center"><button class="btn btn-primary" id="loadMoreBtn">Muat Lebih Banyak</button></div>
+      <div class="compare-bar" id="compareBar" style="display:none">
+        <span id="compareCount">0 dipilih (maks 3)</span>
+        <button class="btn btn-primary" id="compareBtn">Bandingkan APK</button>
+      </div>
+      <div id="favList" aria-label="Daftar favorit"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="container footer-grid">
+    <div>
+      <strong>Kebell Download</strong>
+      <p>Download APK aman, cepat, dan gratis. Semua APK dicek manual sebelum tampil.</p>
+    </div>
+    <div>
+      <strong>Kategori</strong>
+      <p>Game • Tools • Sosial • Musik • Foto • Edukasi • Video • Produktivitas</p>
+    </div>
+    <div>
+      <strong>Bantuan</strong>
+      <p><a href="#appGrid">Semua APK</a><br><a href="#trending">Trending</a><br><a href="README.md">Cara Pakai</a><br><a href="CPANEL.md">Deploy cPanel</a></p>
+    </div>
+    <div>
+      <strong>Keamanan</strong>
+      <p>Unduh hanya dari link resmi di halaman ini. Periksa izin aplikasi sebelum memasang APK di perangkatmu.</p>
+    </div>
+  </div>
+  <div class="container"><p>© 2026 Kebell Download. Dibuat dengan HTML, CSS, dan JavaScript — tanpa server khusus untuk versi statis.</p></div>
+</footer>
+
+<!-- Modal detail APK -->
+<div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
+  <div class="modal-box">
+    <button class="modal-close" data-action="close-modal" aria-label="Tutup">✕</button>
+    <div class="detail-icon" id="detailIcon">📦</div>
+    <h2 id="detailTitle">Detail APK</h2>
+    <p id="detailMeta"></p>
+    <p id="detailRating"></p>
+    <p id="detailStats"></p>
+    <div id="detailBadges"></div>
+    <p id="detailDesc"></p>
+    <p id="detailTags"></p>
+    <img id="detailQr" alt="Kode QR untuk link unduh" width="160" height="160" style="border:1px solid var(--border);border-radius:12px">
+    <p><small>Pindai kode QR di atas untuk membuka link unduh di HP lain.</small></p>
+    <div class="detail-actions">
+      <button class="btn btn-download" id="detailDownloadBtn" data-action="download" data-id="">⬇ Unduh Sekarang</button>
+      <button class="btn" id="detailMirrorBtn" data-action="mirror" data-id="">🔗 Mirror</button>
+      <button class="btn" id="detailFavBtn" data-action="fav" data-id="">☆ Favorit</button>
+      <button class="btn" id="detailCopyBtn" data-action="copy" data-id="">📋 Salin Link</button>
+      <button class="btn" id="detailShareBtn" data-action="share" data-id="">↗ Bagikan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal progress unduhan -->
+<div class="modal" id="downloadModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-box">
+    <h2>Menyiapkan unduhan…</h2>
+    <p id="dlAppName"></p>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="dlBar"></div></div>
+    <p id="dlPct">0%</p>
+    <p><small>Link unduh akan terbuka di tab baru setelah selesai.</small></p>
+  </div>
+</div>
+
+<!-- Modal perbandingan -->
+<div class="modal" id="compareModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-box">
+    <button class="modal-close" data-action="close-modal" aria-label="Tutup">✕</button>
+    <h2>Perbandingan APK</h2>
+    <div id="compareBody"></div>
+  </div>
+</div>
+
+<!-- Modal riwayat -->
+<div class="modal" id="historyModal" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal-box">
+    <button class="modal-close" data-action="close-modal" aria-label="Tutup">✕</button>
+    <h2>Riwayat Unduhan Saya</h2>
+    <ul id="historyList"></ul>
+    <div class="detail-actions">
+      <button class="btn" id="exportHistoryBtn">⬇ Ekspor Riwayat (JSON)</button>
+      <button class="btn btn-danger" id="clearHistoryBtn">Hapus Riwayat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Panel admin tersembunyi (tidak ada link publik ke sini) -->
+<div class="admin-panel" id="adminPanel" aria-hidden="true">
+  <div class="admin-wrap">
+    <div class="admin-head">
+      <h1>Panel Admin — Kebell Download</h1>
+      <div>
+        <button class="btn" id="adminLogout">Keluar</button>
+        <button class="btn" id="adminClose">✕ Tutup</button>
+      </div>
+    </div>
+
+    <div class="login-box" id="adminLogin">
+      <h2>Masuk Admin</h2>
+      <p>Username default: <code>admin</code> — password default: <code>admin123</code>. Segera ganti setelah login pertama.</p>
+      <form id="loginForm">
+        <label for="loginUser">Username</label>
+        <input id="loginUser" name="username" autocomplete="username" required>
+        <label for="loginPass">Password</label>
+        <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+        <p id="loginMsg" role="alert" style="color:#dc2626"></p>
+        <button class="btn btn-primary" type="submit" style="width:100%">Masuk</button>
+      </form>
+    </div>
+
+    <div id="adminMain" style="display:none">
+      <div class="admin-layout">
+        <nav class="admin-nav" aria-label="Menu admin">
+          <button data-section="dashboard" class="active">📊 Dashboard</button>
+          <button data-section="apps">📦 APK</button>
+          <button data-section="categories">🗂️ Kategori</button>
+          <button data-section="database">🗄️ Database</button>
+          <button data-section="settings">⚙️ Pengaturan</button>
+          <button data-section="logs">📜 Log Aktivitas</button>
+        </nav>
+        <div>
+          <section class="admin-section" id="adminSection-dashboard">
+            <div class="admin-card">
+              <h3>Dashboard</h3>
+              <p>Total APK: <strong id="admTotalApps">0</strong> • Total unduhan: <strong id="admTotalDl">0</strong> • Total dilihat: <strong id="admTotalViews">0</strong> • Kategori: <strong id="admTotalCat">0</strong> • Aktif: <strong id="admActive">0</strong></p>
+              <canvas id="admChart" width="340" height="170" aria-label="Grafik 6 APK teratas berdasarkan unduhan"></canvas>
+              <h4>Top 5 APK</h4>
+              <ul id="admTopList"></ul>
+            </div>
+          </section>
+
+          <section class="admin-section" id="adminSection-apps" style="display:none">
+            <div class="admin-card">
+              <h3>Manajemen APK</h3>
+              <input type="search" id="adminSearch" placeholder="Cari APK di admin…" aria-label="Cari APK di admin">
+              <select id="adminSort" aria-label="Urutkan di admin">
+                <option value="downloads">Unduhan terbanyak</option>
+                <option value="name">Nama A–Z</option>
+                <option value="newest">Terbaru</option>
+                <option value="rating">Rating</option>
+              </select>
+              <p><button class="btn btn-primary" id="adminAddBtn">+ Tambah APK</button>
+              <button class="btn btn-danger" id="adminBulkDelete">Hapus Terpilih</button>
+              <span id="adminSelectedCount">0 dipilih</span></p>
+              <div style="overflow-x:auto">
+              <table class="admin-table">
+                <thead><tr><th><span class="sr-only">Pilih</span></th><th>APK</th><th>Kategori</th><th>Unduhan</th><th>Dilihat</th><th>Rating</th><th>Status</th><th>Aksi</th></tr></thead>
+                <tbody id="adminAppTable"></tbody>
+              </table>
+              </div>
+            </div>
+            <form class="admin-card" id="appForm" style="display:none">
+              <h3 id="formTitle">Tambah APK</h3>
+              <input type="hidden" id="appId">
+              <label for="appName">Nama APK</label><input id="appName" required maxlength="150">
+              <label for="appDeveloper">Developer</label><input id="appDeveloper" maxlength="150">
+              <label for="appCategory">Kategori</label><select id="appCategory"></select>
+              <label for="appVersion">Versi</label><input id="appVersion" maxlength="50">
+              <label for="appSize">Ukuran (MB)</label><input id="appSize" type="number" min="0" max="10000" step="0.1">
+              <label for="appRating">Rating (0–5)</label><input id="appRating" type="number" min="0" max="5" step="0.1">
+              <label for="appDownloadUrl">Link Download (https://…)</label><input id="appDownloadUrl" type="url" maxlength="500" placeholder="https://example.com/download/nama-apk">
+              <label for="appMirrorUrl">Link Mirror (https://…)</label><input id="appMirrorUrl" type="url" maxlength="500" placeholder="https://example.com/mirror/nama-apk">
+              <label for="appIcon">Ikon (emoji)</label><input id="appIcon" maxlength="20">
+              <label for="appDesc">Deskripsi</label><textarea id="appDesc" rows="4" maxlength="2000"></textarea>
+              <label for="appTags">Tag (pisah koma)</label><input id="appTags" maxlength="255">
+              <p>
+                <label><input type="checkbox" id="appFeatured"> Unggulan</label>
+                <label><input type="checkbox" id="appNew"> Baru</label>
+                <label><input type="checkbox" id="appHot"> Hot</label>
+                <label><input type="checkbox" id="appActive" checked> Aktif (tampil di publik)</label>
+              </p>
+              <button class="btn btn-primary" type="submit">Simpan APK</button>
+              <button class="btn" type="button" id="appFormCancel">Batal</button>
+            </form>
+          </section>
+
+          <section class="admin-section" id="adminSection-categories" style="display:none">
+            <div class="admin-card">
+              <h3>Manajemen Kategori</h3>
+              <ul id="adminCatList"></ul>
+              <form id="categoryForm">
+                <label for="catName">Nama kategori baru</label><input id="catName" required maxlength="100">
+                <label for="catIcon">Ikon (emoji)</label><input id="catIcon" maxlength="20" placeholder="📦">
+                <button class="btn btn-primary" type="submit">Tambah Kategori</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="admin-section" id="adminSection-database" style="display:none">
+            <div class="admin-card">
+              <h3>Database</h3>
+              <div id="dbInfo"></div>
+              <p>
+                <button class="btn" id="adminExportSql">⬇ Export SQL</button>
+                <button class="btn" id="adminExportSqlView">👁 Lihat SQL</button>
+                <button class="btn" id="adminExportJson">⬇ Export JSON</button>
+              </p>
+              <pre class="sql-preview" id="sqlPreview" style="display:none"></pre>
+              <p><strong>Import / Backup / Restore</strong></p>
+              <p>
+                <label class="btn">📥 Import JSON <input type="file" id="adminImportFile" accept=".json,application/json" hidden></label>
+                <button class="btn" id="adminBackup">💾 Backup (JSON)</button>
+                <label class="btn">♻️ Restore Backup <input type="file" id="adminRestoreFile" accept=".json,application/json" hidden></label>
+                <button class="btn btn-danger" id="adminReset">Reset ke Data Contoh</button>
+              </p>
+              <p><small>Export SQL menghasilkan pernyataan INSERT untuk <code>categories</code>, <code>apps</code>, dan <code>app_links</code> dari data localStorage saat ini. Import ke MySQL: <code>mysql -u root -p kebell &lt; kebell-export.sql</code> (setelah <code>database/schema.sql</code>). Skema lengkap ada di <code>database/</code> — lihat <code>database/README-database.md</code> dan <code>CPANEL.md</code>.</small></p>
+            </div>
+          </section>
+
+          <section class="admin-section" id="adminSection-settings" style="display:none">
+            <div class="admin-card">
+              <h3>Pengaturan Situs</h3>
+              <form id="settingsForm">
+                <label for="setSiteName">Nama web</label><input id="setSiteName" maxlength="100">
+                <label for="setTagline">Tagline</label><input id="setTagline" maxlength="200">
+                <label for="setBanner">Banner pengumuman</label><input id="setBanner" maxlength="500">
+                <label for="setAccent">Warna aksen</label><input id="setAccent" type="color" value="#22c55e">
+                <label for="setAccent2">Warna aksen 2</label><input id="setAccent2" type="color" value="#a3e635">
+                <button class="btn btn-primary" type="submit">Simpan Pengaturan</button>
+              </form>
+            </div>
+            <div class="admin-card">
+              <h3>Ganti Password Admin</h3>
+              <form id="changePassForm">
+                <label for="oldPass">Password lama</label><input id="oldPass" type="password" required>
+                <label for="newPass">Password baru (min 6 karakter)</label><input id="newPass" type="password" required>
+                <label for="newPass2">Ulangi password baru</label><input id="newPass2" type="password" required>
+                <button class="btn btn-primary" type="submit">Ganti Password</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="admin-section" id="adminSection-logs" style="display:none">
+            <div class="admin-card">
+              <h3>Log Aktivitas Admin</h3>
+              <ul id="adminLogList"></ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toastBox" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:20px">Kebell Download butuh JavaScript aktif untuk pencarian, filter, dan unduhan.</p></noscript>
+<script src="js/security.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
