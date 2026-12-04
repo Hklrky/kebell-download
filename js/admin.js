@@ -94,6 +94,17 @@
         logActivity('login', 'Login berhasil');
         toast('Selamat datang, admin.');
         showSection('dashboard');
+        // Jembatani ke sesi PHP (bila server tersedia): login ke
+        // php/admin-api.php supaya fitur server (backup ZIP, statistik
+        // harian, status lisensi) bisa dipakai. Gagal di sini tidak
+        // menggagalkan login lokal (mode statis tetap jalan).
+        try {
+          var fd = new FormData();
+          fd.append('username', username); fd.append('password', password);
+          fetch('php/admin-api.php?action=login', { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); }).catch(function () { return null; })
+            .then(function (d) { state.serverAdmin = !!(d && d.ok); });
+        } catch (e) { /* mode statis */ }
       } else {
         attempts.count = (attempts.count || 0) + 1;
         if (attempts.count >= 5) { attempts.until = Date.now() + 5 * 60 * 1000; attempts.count = 0; logActivity('login_gagal', 'Lockout 5 menit setelah 5x gagal'); }
@@ -126,6 +137,75 @@
     var el = $('admTopList');
     if (el) el.innerHTML = top.map(function (a) { return '<li>' + esc(a.name) + ' — ' + fmtNum(a.downloads) + ' unduhan</li>'; }).join('') || '<li>Belum ada data.</li>';
     drawChart(d.apps);
+    renderDailyStats();
+    renderLicenseStatus();
+  }
+
+  /* Statistik pengunjung harian 7 hari terakhir (grafik canvas).
+     Sumber utama: php/admin-api.php?action=daily_stats (tabel views
+     + downloads di MySQL). Fallback mode statis: hitung dari riwayat
+     unduhan browser (localStorage kebell_history_v1) — hanya unduhan,
+     dilihat = 0 karena tanpa server tidak ada tabel views. */
+  function renderDailyStats() {
+    var listEl = $('admDailyList');
+    function draw(days) {
+      var cv = $('admDailyChart'); if (!cv || !cv.getContext) return;
+      var ctx = cv.getContext('2d');
+      var max = Math.max.apply(null, days.map(function (d) { return Math.max(d.downloads, d.views); }).concat([1]));
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
+      ctx.fillText('Pengunjung harian — 7 hari terakhir (hijau: unduhan, biru: dilihat)', 10, 14);
+      days.forEach(function (d, i) {
+        var x = 20 + i * 46;
+        var hDl = Math.max(d.downloads ? 4 : 0, (d.downloads / max) * 100);
+        var hVw = Math.max(d.views ? 4 : 0, (d.views / max) * 100);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(x, 140 - hDl, 16, hDl);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(x + 20, 140 - hVw, 16, hVw);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+        ctx.fillText(String(d.date).slice(5), x, 155);
+      });
+    }
+    function renderList(days) {
+      if (!listEl) return;
+      listEl.innerHTML = days.map(function (d) {
+        return '<li>' + esc(d.date) + ' — ' + d.downloads + ' unduhan • ' + d.views + ' dilihat</li>';
+      }).join('');
+    }
+    fetch('php/admin-api.php?action=daily_stats').then(function (r) { return r.json(); }).then(function (res) {
+      if (res && res.ok && Array.isArray(res.days)) { draw(res.days); renderList(res.days); return; }
+      throw new Error('daily_stats tidak tersedia');
+    }).catch(function () {
+      var hist = loadJSON('kebell_history_v1', []);
+      var days = [];
+      for (var i = 6; i >= 0; i--) {
+        var day = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+        var n = hist.filter(function (h) { return String(h.at || '').slice(0, 10) === day; }).length;
+        days.push({ date: day, downloads: n, views: 0 });
+      }
+      draw(days); renderList(days);
+      if (listEl) listEl.innerHTML += '<li><small>Mode statis: dihitung dari riwayat browser (hanya unduhan). Butuh server MySQL untuk data dilihat.</small></li>';
+    });
+  }
+
+  /* Status lisensi di dashboard (dari php/admin-api.php?action=
+     license_status). Bila server tidak menjawab (mode statis),
+     tampilkan keterangan mode statis. */
+  function renderLicenseStatus() {
+    var el = $('admLicenseStatus'); if (!el) return;
+    fetch('php/admin-api.php?action=license_status').then(function (r) { return r.json(); }).then(function (res) {
+      if (!res || !res.license) throw new Error('no license');
+      var l = res.license;
+      var tok = l.token || {};
+      var integ = l.integrity || {};
+      el.innerHTML = '<p>Lisensi: <strong>' + esc(l.status) + '</strong> (' + esc(l.key || '-') + ')'
+        + (l.expires_at ? ' — berlaku sampai ' + esc(l.expires_at) : '')
+        + ' — ' + esc(l.reason || '') + ' <a href="php/license.php">Kelola lisensi</a></p>'
+        + '<p>Token kapabilitas: <strong>' + (tok.valid ? 'valid (' + esc(tok.source || '') + ', sampai ' + esc(tok.expires_at || '-') + ')' : 'tidak ada / tidak valid') + '</strong></p>'
+        + '<p>Integritas file inti: <strong>' + esc(integ.status || '-') + '</strong> — ' + esc(integ.reason || '') + '</p>'
+        + '<p>Encoding file lisensi: <strong>' + esc(l.encoding || '-') + '</strong></p>';
+    }).catch(function () {
+      el.innerHTML = '<p>Lisensi: tidak bisa dicek dari server (mode statis / belum login server). <a href="php/license.php">Halaman aktivasi</a></p>';
+    });
   }
   function drawChart(apps) {
     var cv = $('admChart'); if (!cv || !cv.getContext) return;
@@ -380,6 +460,32 @@
     });
     var backup = $('adminBackup');
     if (backup) backup.addEventListener('click', function () { downloadFile('kebell-backup-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ data: getData(), logs: loadJSON(LOG_KEY, []), exportedAt: new Date().toISOString() }, null, 2), 'application/json'); toast('Backup diunduh.'); });
+    var exportServer = $('adminExportServer');
+    if (exportServer) exportServer.addEventListener('click', function () {
+      // Export server (php/admin-api.php?action=export_data): data
+      // langsung dari MySQL, butuh sesi admin + token lisensi (export).
+      fetch('php/admin-api.php?action=export_data').then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok) throw new Error((d && d.error) || 'export gagal');
+        downloadFile('kebell-export-server-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(d, null, 2), 'application/json');
+        logActivity('export_data', 'Export data server (JSON)');
+        toast('Export server diunduh.');
+      }).catch(function (err) {
+        toast('Export server gagal: ' + err.message + ' (butuh PHP + MySQL + token lisensi).');
+      });
+    });
+    var backupServer = $('adminBackupServer');
+    if (backupServer) backupServer.addEventListener('click', function () {
+      // Backup server (php/backup.php): ZIP berisi SQL semua tabel +
+      // data/apps.json. Butuh sesi PHP admin + token CSRF dari
+      // admin-api (action=csrf_token). Tanpa server: beri tahu user.
+      fetch('php/admin-api.php?action=csrf_token').then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.ok || !d.csrf) throw new Error('no csrf');
+        logActivity('backup', 'Backup server (ZIP) diunduh');
+        window.open('php/backup.php?action=download&csrf=' + encodeURIComponent(d.csrf), '_blank');
+      }).catch(function () {
+        toast('Backup server butuh PHP + MySQL aktif (sesi server tidak tersedia). Pakai Backup (JSON) lokal.');
+      });
+    });
     var restore = $('adminRestoreFile');
     if (restore) restore.addEventListener('change', function () {
       var file = restore.files && restore.files[0]; if (!file) return;

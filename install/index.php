@@ -1,12 +1,13 @@
 <?php
 /**
- * Kebell Download — Installer pertama kali (wizard 6 langkah)
+ * Kebell Download — Installer pertama kali (wizard 7 langkah)
  *
  * Letak: public_html/install/index.php
  * Buka: https://domain-kamu/install/
  *
  * Alur: 1 Syarat -> 2 Koneksi database -> 3 Import database ->
- * 4 Buat admin -> 5 Pengaturan situs -> 6 Selesai (kunci installer).
+ * 4 Buat admin -> 5 Lisensi (opsional, trial 14 hari) ->
+ * 6 Pengaturan situs -> 7 Selesai (kunci installer).
  *
  * Keamanan:
  * - Installer mati total bila sudah terinstal (install.lock ADA atau
@@ -108,6 +109,27 @@ function kb_pdo_connect(array $db, bool $withDb = true): PDO
 function kb_valid_db_name(string $name): bool
 {
     return (bool)preg_match('/^[A-Za-z0-9_]{1,64}$/', $name);
+}
+
+/**
+ * Pesan error PDO yang ramah, dengan penjelasan khusus untuk HY093.
+ * HY093 ("Invalid parameter number") muncul bila satu placeholder
+ * bernama dipakai dua kali dalam satu statement saat PDO berjalan
+ * native (ATTR_EMULATE_PREPARES=false) — contoh yang dulu ada di
+ * langkah 4/5 dan php/admin-api.php:
+ *   ... ON DUPLICATE KEY UPDATE `value` = :v   // :v dipakai 2x -> HY093
+ * Perbaikannya (sudah diterapkan di semua tempat): pakai VALUES():
+ *   ... ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)
+ * sehingga placeholder hanya muncul sekali. Bila pesan ini masih
+ * muncul, ada placeholder duplikat lain yang belum diperbaiki.
+ */
+function kb_pdo_error_message(PDOException $e): string
+{
+    $msg = $e->getMessage();
+    if ($e->getCode() === 'HY093' || stripos($msg, 'HY093') !== false || stripos($msg, 'Invalid parameter number') !== false) {
+        return 'SQLSTATE[HY093] Invalid parameter number — sebuah placeholder bernama dipakai dua kali dalam satu statement SQL, dan PDO native menolaknya. Penyebab umum: "ON DUPLICATE KEY UPDATE `value` = :v" (placeholder :v dipakai dua kali). Perbaikannya: ganti dengan "ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)" agar placeholder hanya muncul sekali. Detail teknis: ' . $msg;
+    }
+    return $msg;
 }
 
 function kb_valid_host(string $host): bool
@@ -269,6 +291,23 @@ function kb_requirements(): array
     $checks[] = ['Folder root bisa ditulis (untuk install.lock)', is_writable($KB_ROOT), is_writable($KB_ROOT) ? 'Bisa ditulis' : 'Tidak bisa ditulis — ubah hak akses public_html menjadi 755/775'];
     $checks[] = ['File database/schema.sql ditemukan', is_file($KB_ROOT . '/database/schema.sql'), is_file($KB_ROOT . '/database/schema.sql') ? 'Ditemukan' : 'Tidak ditemukan — pastikan semua file ter-upload'];
     $checks[] = ['File database/seed.sql ditemukan', is_file($KB_ROOT . '/database/seed.sql'), is_file($KB_ROOT . '/database/seed.sql') ? 'Ditemukan' : 'Tidak ditemukan — pastikan semua file ter-upload'];
+    $checks[] = ['File php/license.php ditemukan', is_file($KB_ROOT . '/php/license.php'), is_file($KB_ROOT . '/php/license.php') ? 'Ditemukan' : 'Tidak ditemukan — pastikan semua file ter-upload'];
+    // Integritas file inti (php/integrity.json): bila manifest ada dan
+    // ada file yang hash-nya tidak cocok, instalasi DITOLAK — file
+    // inti mungkin sudah diubah. Bila manifest belum ada, hanya
+    // peringatan (manifest dibuat saat aktivasi online / oleh
+    // distributor setelah encoding).
+    if (is_file($KB_ROOT . '/php/license.php')) {
+        require_once $KB_ROOT . '/php/license.php';
+        $integ = kebell_license_check_integrity();
+        if ($integ['status'] === 'mismatch' || $integ['status'] === 'bad_signature') {
+            $checks[] = ['Integritas file inti (php/integrity.json)', false, $integ['reason']];
+        } elseif ($integ['status'] === 'no_manifest') {
+            $checks[] = ['Integritas file inti (php/integrity.json)', true, 'Manifest belum ada — dibuat saat aktivasi online / oleh distributor.'];
+        } else {
+            $checks[] = ['Integritas file inti (php/integrity.json)', true, $integ['reason']];
+        }
+    }
     return $checks;
 }
 
@@ -278,7 +317,7 @@ $installed = kb_is_installed();
 // ---------------------------------------------------------------- render
 function kb_header(string $title, int $step): void
 {
-    $steps = ['Syarat', 'Database', 'Import', 'Admin', 'Pengaturan', 'Selesai'];
+    $steps = ['Syarat', 'Database', 'Import', 'Admin', 'Lisensi', 'Pengaturan', 'Selesai'];
     echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
         . '<title>' . kb_esc($title) . ' — Installer Kebell Download</title>'
@@ -324,7 +363,7 @@ function kb_footer(): void
 $justFinished = !empty($_SESSION['kb_install']['done']);
 $isLockPost = ($_SERVER['REQUEST_METHOD'] === 'POST') && (($_POST['action'] ?? '') === 'lock');
 if ($installed && empty($_GET['locked']) && !$justFinished && !$isLockPost) {
-    kb_header('Sudah Terinstal', 6);
+    kb_header('Sudah Terinstal', 7);
     echo '<div class="card"><h1>Sudah Terinstal</h1>'
         . '<p>Website ini sudah terinstal dan terkunci. Installer tidak bisa dijalankan lagi.</p>'
         . '<p class="muted">Untuk menginstal ulang: hapus file <code>install.lock</code> dan <code>php/config.php</code> lewat File Manager cPanel, lalu hapus isi <code>install/.htaccess</code> (atau hapus folder <code>install/</code> lalu upload ulang dari repo), kemudian buka lagi <code>/install/</code>.</p>'
@@ -338,9 +377,15 @@ if (!is_array($session)) {
     $session = [];
 }
 $step = (int)($_GET['step'] ?? $session['step'] ?? 1);
-$step = max(1, min(6, $step));
+$step = max(1, min(7, $step));
 $errors = [];
 $notice = '';
+// Pemberitahuan antar-langkah (misalnya email admin gagal disimpan
+// di langkah 4) disimpan di sesi karena langkah berpindah redirect.
+if (!empty($session['notice'])) {
+    $notice = (string)$session['notice'];
+    unset($session['notice']);
+}
 
 // ---------------------------------------------------------------- POST per langkah
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -507,6 +552,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare('SELECT id FROM admins WHERE username = :u LIMIT 1');
                 $stmt->execute([':u' => $username]);
                 $existing = $stmt->fetch();
+                // Langkah 4 idempotent: admin yang sama boleh dibuat ulang
+                // (misalnya retry setelah error) — baris yang sudah ada
+                // di-UPDATE password-nya, bukan di-INSERT lagi, jadi
+                // tidak pernah duplikat.
                 if ($existing) {
                     $pdo->prepare('UPDATE admins SET password_hash = :h, is_active = 1, failed_attempts = 0, locked_until = NULL WHERE id = :id')
                         ->execute([':h' => $hash, ':id' => $existing['id']]);
@@ -516,9 +565,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ->execute([':u' => $username, ':h' => $hash]);
                     $adminId = (int)$pdo->lastInsertId();
                 }
+                // Email admin OPSIONAL: bila gagal disimpan, admin tetap
+                // tersimpan dan langkah 4 tetap lanjut (peringatan saja).
+                // Dulu gagal di sini (HY093, lihat bawah) dan admin yang
+                // sudah tersimpan membuat pengguna mengira instalasi gagal.
+                $emailSaved = true;
                 if ($email !== '') {
-                    $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (\'admin_email\', :v) ON DUPLICATE KEY UPDATE `value` = :v')
-                        ->execute([':v' => $email]);
+                    try {
+                        // Pola VALUES() — JANGAN pakai placeholder :v dua
+                        // kali: PDO native (ATTR_EMULATE_PREPARES=false)
+                        // menolak placeholder bernama yang dipakai dua
+                        // kali dalam satu statement (SQLSTATE[HY093]).
+                        $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (\'admin_email\', :v) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)')
+                            ->execute([':v' => $email]);
+                    } catch (PDOException $e) {
+                        $emailSaved = false;
+                        error_log('Kebell install langkah 4: admin_email gagal disimpan (' . $e->getMessage() . ')');
+                    }
+                }
+                if (!$emailSaved) {
+                    $session['notice'] = 'Admin "' . $username . '" berhasil disimpan, tetapi email admin gagal disimpan ke pengaturan. Email bisa diisi lagi di panel admin > Pengaturan.';
                 }
                 $session['admin'] = ['username' => $username, 'id' => $adminId, 'email' => $email];
                 $session['site_name'] = $siteName;
@@ -527,12 +593,80 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header('Location: index.php?step=5');
                 exit;
             } catch (PDOException $e) {
-                $errors[] = 'Gagal menyimpan admin: ' . kb_esc($e->getMessage());
+                $errors[] = 'Gagal menyimpan admin: ' . kb_esc(kb_pdo_error_message($e));
             }
         }
     } elseif ($postedStep === 5) {
+        // Langkah 5 — Lisensi (opsional). Boleh dilewati: pilih trial
+        // 14 hari dan kunci trial dibuat lokal di server ini.
         if (empty($session['admin'])) {
             header('Location: index.php?step=4');
+            exit;
+        }
+        $mode = kb_clean($_POST['license_mode'] ?? 'trial', 20);
+        $key = kb_clean($_POST['license_key'] ?? '', 500);
+        $generatorUrl = kb_clean($_POST['license_generator_url'] ?? '', 500);
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $license = null;
+        if ($mode === 'key') {
+            if ($key === '') {
+                $errors[] = 'Masukkan kunci lisensi, atau pilih "Pakai trial 14 hari".';
+            } elseif (!preg_match('/^(KB1\.[A-Za-z0-9_\-]+\.[A-Za-z0-9_\-]+|TRIAL-[A-Za-z0-9\-]{8,64})$/', $key)) {
+                $errors[] = 'Format kunci lisensi tidak dikenal. Kunci resmi diawali KB1. (tiga bagian dipisah titik) atau TRIAL-...';
+            } else {
+                $license = ['key' => $key, 'status' => 'pending', 'expires_at' => null, 'trial' => str_starts_with($key, 'TRIAL-')];
+            }
+        } else {
+            // Trial lokal 14 hari: kunci dibuat di server ini, tanpa
+            // tanda tangan generator. php/license.php hanya memeriksa
+            // masa berlakunya. Ganti dengan kunci resmi sebelum habis.
+            $trialKey = 'TRIAL-' . strtoupper(bin2hex(random_bytes(8)));
+            $license = ['key' => $trialKey, 'status' => 'trial', 'expires_at' => date('Y-m-d H:i:s', time() + 14 * 86400), 'trial' => true];
+        }
+        if ($generatorUrl !== '' && !filter_var($generatorUrl, FILTER_VALIDATE_URL)) {
+            $errors[] = 'URL generator lisensi tidak valid.';
+        }
+        if (!$errors && $license !== null) {
+            try {
+                $pdo = kb_pdo_connect($session['db'], true);
+                // Pola VALUES() — placeholder :k/:v hanya muncul sekali
+                // (lihat kb_pdo_error_message() soal HY093).
+                $upsert = 'INSERT INTO settings (`key`, `value`) VALUES (:k, :v) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)';
+                $stmt = $pdo->prepare($upsert);
+                $stmt->execute([':k' => 'license_key', ':v' => $license['key']]);
+                $stmt->execute([':k' => 'license_status', ':v' => $license['status']]);
+                if ($license['expires_at'] !== null) {
+                    $stmt->execute([':k' => 'license_expires_at', ':v' => $license['expires_at']]);
+                }
+                if ($generatorUrl !== '') {
+                    $stmt->execute([':k' => 'license_generator_url', ':v' => $generatorUrl]);
+                }
+                try {
+                    $pdo->prepare('INSERT INTO licenses (license_key, product_slug, domain, expires_at, status, last_verified_at) VALUES (:k, \'kebell-download\', :d, :e, :s, NOW()) ON DUPLICATE KEY UPDATE expires_at = VALUES(expires_at), status = VALUES(status), last_verified_at = VALUES(last_verified_at)')
+                        ->execute([':k' => $license['key'], ':d' => $host, ':e' => $license['expires_at'], ':s' => $license['status']]);
+                } catch (PDOException $e) {
+                    // Tabel licenses belum ada (import dari file .sql lama):
+                    // lisensi tetap tersimpan di settings, instalasi lanjut.
+                    error_log('Kebell install langkah 5: tabel licenses tidak ada (' . $e->getMessage() . ')');
+                }
+            } catch (PDOException $e) {
+                $errors[] = 'Gagal menyimpan lisensi: ' . kb_esc(kb_pdo_error_message($e));
+            }
+        }
+        if (!$errors) {
+            $session['license'] = $license;
+            $session['step'] = 6;
+            kb_rotate_csrf();
+            header('Location: index.php?step=6');
+            exit;
+        }
+    } elseif ($postedStep === 6) {
+        if (empty($session['admin'])) {
+            header('Location: index.php?step=4');
+            exit;
+        }
+        if (empty($session['license'])) {
+            header('Location: index.php?step=5');
             exit;
         }
         $site = [
@@ -551,7 +685,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$errors) {
             try {
                 $pdo = kb_pdo_connect($session['db'], true);
-                $stmt = $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (:k, :v) ON DUPLICATE KEY UPDATE `value` = :v');
+                $stmt = $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (:k, :v) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
                 $map = [
                     'site_name' => $site['site_name'],
                     'site_tagline' => $site['site_tagline'],
@@ -563,18 +697,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt->execute([':k' => $k, ':v' => $v]);
                 }
                 $session['site'] = $site;
-                $session['step'] = 6;
+                $session['step'] = 7;
                 kb_rotate_csrf();
-                header('Location: index.php?step=6');
+                header('Location: index.php?step=7');
                 exit;
             } catch (PDOException $e) {
-                $errors[] = 'Gagal menyimpan pengaturan: ' . kb_esc($e->getMessage());
+                $errors[] = 'Gagal menyimpan pengaturan: ' . kb_esc(kb_pdo_error_message($e));
             }
         }
-    } elseif ($postedStep === 6) {
+    } elseif ($postedStep === 7) {
         // Tombol "Selesaikan & Kunci Installer" — tulis config + lock.
         if (empty($session['db']) || empty($session['admin']) || empty($session['site'])) {
             header('Location: index.php?step=1');
+            exit;
+        }
+        if (empty($session['license'])) {
+            header('Location: index.php?step=5');
             exit;
         }
         $db = $session['db'];
@@ -588,6 +726,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'db_charset' => 'utf8mb4',
             'per_page' => 12,
             'session_name' => 'KEBELL_ADMIN',
+            'license_key' => (string)($session['license']['key'] ?? ''),
+            'license_status' => (string)($session['license']['status'] ?? 'trial'),
+            'license_expires_at' => (string)($session['license']['expires_at'] ?? ''),
         ];
         $export = var_export($cfgArray, true);
         $configContent = "<?php\n"
@@ -611,7 +752,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $session['done'] = true;
             $session['db'] = ['host' => $db['host'], 'port' => $db['port'], 'name' => $db['name'], 'user' => $db['user'], 'pass' => ''];
             kb_rotate_csrf();
-            header('Location: index.php?step=6&done=1');
+            header('Location: index.php?step=7&done=1');
             exit;
         }
     }
@@ -627,8 +768,11 @@ if ($step >= 4 && empty($session['import']) && $_SERVER['REQUEST_METHOD'] !== 'P
 if ($step >= 5 && empty($session['admin']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     $step = 4;
 }
-if ($step === 6 && empty($session['site']) && empty($session['done'])) {
+if ($step >= 6 && empty($session['license']) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     $step = 5;
+}
+if ($step === 7 && empty($session['site']) && empty($session['done'])) {
+    $step = 6;
 }
 
 // ---------------------------------------------------------------- tampilkan langkah
@@ -702,7 +846,7 @@ if ($step === 1) {
     }
     echo '<form method="post" enctype="multipart/form-data">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="3">'
-        . '<p><label><input type="radio" name="import_mode" value="auto" checked> <strong>Import otomatis</strong> — pakai <code>database/schema.sql</code> + <code>database/seed.sql</code> dari server (10 tabel, 12 APK, 8 kategori).</label></p>'
+        . '<p><label><input type="radio" name="import_mode" value="auto" checked> <strong>Import otomatis</strong> — pakai <code>database/schema.sql</code> + <code>database/seed.sql</code> dari server (12 tabel, 12 APK, 8 kategori).</label></p>'
         . '<p><label><input type="radio" name="import_mode" value="upload"> <strong>Upload file .sql sendiri</strong> — maksimal 10 MB, hanya pernyataan CREATE / INSERT / ALTER / SET / USE yang diizinkan.</label></p>'
         . '<label for="sql_file">File .sql (hanya bila memilih upload)</label><input id="sql_file" name="sql_file" type="file" accept=".sql">'
         . '<p><button class="btn" type="submit">Jalankan Import →</button> <a class="btn btn-ghost" href="index.php?step=2">← Kembali</a></p>'
@@ -721,30 +865,46 @@ if ($step === 1) {
         . '<p><button class="btn" type="submit">Buat Admin &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=3">← Kembali</a></p>'
         . '</form></div>';
 } elseif ($step === 5) {
-    echo '<div class="card"><h1>Langkah 5 — Pengaturan Situs</h1>'
-        . '<form method="post">'
+    $lic = $session['license'] ?? null;
+    echo '<div class="card"><h1>Langkah 5 — Lisensi (Opsional)</h1>'
+        . '<p class="muted">Lisensi mengaktifkan panel admin. Bila lisensi tidak valid atau kedaluwarsa, panel admin diblokir, tetapi situs publik tetap tampil dengan banner "Lisensi tidak valid". Kunci resmi diverifikasi tanda tangannya di <code>php/license.php</code> (HMAC-SHA256 / Ed25519, cek domain, cek masa berlaku, cache 6 jam).</p>';
+    if ($lic) {
+        echo '<div class="ok">Lisensi tersimpan: <code>' . kb_esc($lic['key']) . '</code> (' . kb_esc($lic['status']) . ($lic['expires_at'] ? ', berlaku sampai ' . kb_esc($lic['expires_at']) : '') . ').</div>';
+    }
+    echo '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="5">'
+        . '<p><label><input type="radio" name="license_mode" value="trial" checked> <strong>Pakai trial 14 hari</strong> — kunci trial dibuat lokal di server ini (tanpa tanda tangan generator), berlaku 14 hari untuk domain apa pun. Ganti dengan kunci resmi sebelum habis, lewat panel admin.</label></p>'
+        . '<p><label><input type="radio" name="license_mode" value="key"> <strong>Saya punya kunci lisensi</strong> — tempel kunci resmi (format KB1.… atau TRIAL-…).</label></p>'
+        . '<label for="license_key">Kunci lisensi (bila memilih "Saya punya kunci")</label><input id="license_key" name="license_key" maxlength="500" placeholder="KB1.… atau TRIAL-…">'
+        . '<label for="license_generator_url">URL generator / aktivasi lisensi (opsional)</label><input id="license_generator_url" name="license_generator_url" type="url" maxlength="500" placeholder="https://lisensi.namadomain.com/activate">'
+        . '<p><button class="btn" type="submit">Simpan Lisensi &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=4">← Kembali</a></p>'
+        . '</form></div>';
+} elseif ($step === 6) {
+    echo '<div class="card"><h1>Langkah 6 — Pengaturan Situs</h1>'
+        . '<form method="post">'
+        . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="6">'
         . '<label for="site_name2">Nama web</label><input id="site_name2" name="site_name" value="' . kb_esc($site['site_name']) . '" required maxlength="100">'
         . '<label for="site_tagline">Tagline</label><input id="site_tagline" name="site_tagline" value="' . kb_esc($site['site_tagline']) . '" maxlength="200">'
         . '<label for="site_url">URL situs (contoh: https://download.namadomain.com)</label><input id="site_url" name="site_url" type="url" value="' . kb_esc($site['site_url']) . '" maxlength="500" placeholder="https://…">'
         . '<label for="contact_email">Email kontak</label><input id="contact_email" name="contact_email" type="email" value="' . kb_esc($site['contact_email']) . '" maxlength="200">'
         . '<p><label><input type="checkbox" name="allow_registration" value="1"' . ($site['allow_registration'] === '1' ? ' checked' : '') . '> Izinkan pendaftaran pengunjung (disimpan sebagai pengaturan; tidak ada akun publik yang dibuat otomatis)</label></p>'
-        . '<p><button class="btn" type="submit">Simpan Pengaturan →</button> <a class="btn btn-ghost" href="index.php?step=4">← Kembali</a></p>'
+        . '<p><button class="btn" type="submit">Simpan Pengaturan →</button> <a class="btn btn-ghost" href="index.php?step=5">← Kembali</a></p>'
         . '</form></div>';
 } else {
     $done = !empty($_GET['done']) || !empty($session['done']);
     $report = $session['import']['report'] ?? ['tables' => 0, 'rows' => 0];
-    echo '<div class="card"><h1>Langkah 6 — ' . ($done ? 'Instalasi Selesai' : 'Siap Diselesaikan') . '</h1>';
+    echo '<div class="card"><h1>Langkah 7 — ' . ($done ? 'Instalasi Selesai' : 'Siap Diselesaikan') . '</h1>';
     if (!$done) {
         echo '<p>Ringkasan (tanpa password dan tanpa kredensial lengkap):</p>'
             . '<table><tr><th>Item</th><th>Nilai</th></tr>'
             . '<tr><td>Database</td><td>' . kb_esc($db['name']) . ' di ' . kb_esc($db['host']) . ':' . (int)$db['port'] . '</td></tr>'
             . '<tr><td>Import</td><td>' . (int)$report['tables'] . ' tabel dibuat, ' . (int)$report['rows'] . ' baris disisipkan</td></tr>'
             . '<tr><td>Admin</td><td>' . kb_esc($admin['username']) . '</td></tr>'
-            . '<tr><td>Nama situs</td><td>' . kb_esc($site['site_name']) . '</td></tr></table>'
+            . '<tr><td>Nama situs</td><td>' . kb_esc($site['site_name']) . '</td></tr>'
+            . '<tr><td>Lisensi</td><td>' . kb_esc((string)(($session['license']['key'] ?? '') . ' (' . ($session['license']['status'] ?? '-') . ($session['license']['expires_at'] ? ', sampai ' . $session['license']['expires_at'] : '') . ')')) . '</td></tr></table>'
             . '<p class="muted">Menekan tombol di bawah akan menulis <code>php/config.php</code>, membuat <code>install.lock</code>, dan mengunci folder <code>install/</code>.</p>'
-            . '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="6">'
-            . '<button class="btn" type="submit">Selesaikan &amp; Kunci Installer</button> <a class="btn btn-ghost" href="index.php?step=5">← Kembali</a></form>';
+            . '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="7">'
+            . '<button class="btn" type="submit">Selesaikan &amp; Kunci Installer</button> <a class="btn btn-ghost" href="index.php?step=6">← Kembali</a></form>';
     } else {
         echo '<div class="ok">Instalasi berhasil. Konfigurasi tersimpan, installer sudah terkunci.</div>'
             . '<p>Ringkasan: situs <strong>' . kb_esc($site['site_name']) . '</strong>, database <strong>' . kb_esc($db['name']) . '</strong>, admin <strong>' . kb_esc($admin['username']) . '</strong>. Password tidak ditampilkan di halaman ini.</p>'

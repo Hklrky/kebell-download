@@ -62,5 +62,27 @@ function kebell_config(): array
         'per_page' => 12,
         // Nama cookie sesi admin
         'session_name' => 'KEBELL_ADMIN',
+        // Lisensi (lihat php/license.php). Public key Ed25519/RSA
+        // untuk verifikasi tanda tangan kunci resmi — BUKAN private
+        // key; private key hanya ada di generator, jangan taruh di sini.
+        // Kosong = tidak ada verifikasi tanda tangan public-key.
+        'license_public_key' => $fromFile['license_public_key'] ?? $env('KEBELL_LICENSE_PUBLIC_KEY', ''),
+        // Secret HMAC-SHA256 (alternatif bila tidak memakai public key).
+        // Kosong = tidak ada verifikasi HMAC.
+        'license_hmac_secret' => $fromFile['license_hmac_secret'] ?? $env('KEBELL_LICENSE_HMAC_SECRET', ''),
+        // URL generator / aktivasi lisensi (opsional, dipakai tombol
+        // aktivasi online di php/license.php).
+        'license_generator_url' => $fromFile['license_generator_url'] ?? $env('KEBELL_LICENSE_GENERATOR_URL', ''),
+        // Versi produk — diikat ke kunci lisensi (payload "ver").
+        'product_version' => $fromFile['product_version'] ?? $env('KEBELL_PRODUCT_VERSION', '1.1.0'),
+        // Bila true: token kapabilitas HANYA dari server lisensi
+        // (fail closed). Bila server tidak terjangkau, fitur yang
+        // butuh token (unduh, mutasi admin, export) ditolak.
+        // Default false = fallback token offline diizinkan (lebih
+        // lemah, situs tetap jalan saat server lisensi mati).
+        'license_require_server' => (bool)($fromFile['license_require_server'] ?? $env('KEBELL_LICENSE_REQUIRE_SERVER', false)),
+        // Bila true: file lisensi wajib ter-encode (ionCube /
+        // SourceGuardian). Default false (instalasi pengembangan).
+        'license_require_encoded' => (bool)($fromFile['license_require_encoded'] ?? $env('KEBELL_LICENSE_REQUIRE_ENCODED', false)),
     ];
 }

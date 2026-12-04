@@ -13,19 +13,78 @@
  * otomatis fallback ke data/apps.json (versi statis tetap jalan).
  */
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/license.php';
+
+/**
+ * Link unduh bertoken untuk daftar APK: URL asli TIDAK PERNAH
+ * dikirim ke browser — yang dikirim hanya gateway php/download.php
+ * dengan token per-link (HMAC + 15 menit, terikat token lisensi).
+ * Tanpa token lisensi yang valid: kembalikan array kosong (APK tetap
+ * tampil, tombol unduhnya tidak punya link yang bisa dipakai).
+ */
+function kebell_api_tokenized_links(PDO $pdo, array $apps): array
+{
+    $ids = array_values(array_unique(array_map(static function ($a) {
+        return (int)$a['id'];
+    }, $apps)));
+    $out = [];
+    if (!$ids) {
+        return $out;
+    }
+    $tok = kebell_license_get_token($pdo);
+    if ($tok === null) {
+        return $out;
+    }
+    $in = implode(',', $ids);
+    $rows = $pdo->query("SELECT id, app_id, kind, label FROM app_links WHERE app_id IN ($in) AND is_active = 1 ORDER BY app_id, sort_order ASC")->fetchAll();
+    $slugs = [];
+    foreach ($apps as $a) {
+        $slugs[(int)$a['id']] = (string)$a['slug'];
+    }
+    foreach ($rows as $r) {
+        $lt = kebell_license_make_link_token($pdo, $slugs[(int)$r['app_id']], (int)$r['id']);
+        if ($lt === null) {
+            continue;
+        }
+        $url = 'php/download.php?app=' . rawurlencode($slugs[(int)$r['app_id']])
+            . '&link=' . (int)$r['id'] . '&exp=' . $lt['exp'] . '&sig=' . $lt['sig'];
+        $out[(int)$r['app_id']][] = ['kind' => $r['kind'], 'label' => $r['label'], 'url' => $url, 'tokenized' => true];
+    }
+    return $out;
+}
 
 $action = kebell_clean_text($_GET['action'] ?? 'list', 30);
 $pdo = kebell_pdo();
 
 // Status instalasi — dipakai js/app.js untuk mengarahkan ke install/
 // bila database belum terhubung. Tidak pernah membocorkan kredensial.
+// Info lisensi ikut disertakan (ringkas) supaya halaman publik bisa
+// menampilkan banner "Lisensi tidak valid" bila perlu.
 if ($action === 'status') {
-    kebell_json([
+    $status = [
         'ok' => true,
         'installed' => kebell_is_installed(),
         'db' => $pdo !== null ? 'mysql' : 'json',
         'source' => $pdo !== null ? 'mysql' : 'json',
-    ]);
+    ];
+    if ($pdo !== null && is_file(__DIR__ . '/license.php')) {
+        try {
+            require_once __DIR__ . '/license.php';
+            $c = kebell_license_check($pdo);
+            $status['license_valid'] = $c['valid'];
+            $status['license_status'] = $c['status'];
+            $status['license_reason'] = $c['reason'];
+            $tok = kebell_license_get_token($pdo);
+            $status['license_token_valid'] = $tok !== null;
+            $status['license_token_source'] = $tok['source'] ?? '';
+            $integ = kebell_license_check_integrity($pdo);
+            $status['integrity'] = $integ['status'];
+        } catch (Throwable $e) {
+            $status['license_valid'] = false;
+            $status['license_status'] = 'error';
+        }
+    }
+    kebell_json($status);
 }
 
 function kebell_fallback_apps(): array
@@ -133,7 +192,15 @@ if ($action === 'list') {
         $count->bindValue($k, $v, PDO::PARAM_STR);
     }
     $count->execute();
-    kebell_json(['ok' => true, 'source' => 'mysql', 'total' => (int)$count->fetchColumn(), 'page' => $page, 'apps' => $stmt->fetchAll()]);
+    $apps = $stmt->fetchAll();
+    // Lampirkan link bertoken (bukan URL asli) supaya tombol Unduh
+    // di halaman publik langsung memakai gateway bertoken.
+    $linksByApp = kebell_api_tokenized_links($pdo, $apps);
+    foreach ($apps as &$app) {
+        $app['links'] = $linksByApp[(int)$app['id']] ?? [];
+    }
+    unset($app);
+    kebell_json(['ok' => true, 'source' => 'mysql', 'total' => (int)$count->fetchColumn(), 'page' => $page, 'apps' => $apps]);
 }
 
 if ($action === 'detail') {
@@ -144,9 +211,24 @@ if ($action === 'detail') {
     if (!$app) {
         kebell_json(['ok' => false, 'error' => 'APK tidak ditemukan'], 404);
     }
-    $links = $pdo->prepare('SELECT kind, label, url FROM app_links WHERE app_id = :id AND is_active = 1 ORDER BY sort_order ASC');
+    $links = $pdo->prepare('SELECT id, kind, label FROM app_links WHERE app_id = :id AND is_active = 1 ORDER BY sort_order ASC');
     $links->execute([':id' => $app['id']]);
-    $app['links'] = $links->fetchAll();
+    $linkRows = $links->fetchAll();
+    // URL asli tidak dikirim mentah — hanya gateway bertoken.
+    $tokenized = [];
+    foreach ($linkRows as $lr) {
+        $lt = kebell_license_make_link_token($pdo, (string)$app['slug'], (int)$lr['id']);
+        if ($lt === null) {
+            continue;
+        }
+        $tokenized[] = [
+            'kind' => $lr['kind'], 'label' => $lr['label'],
+            'url' => 'php/download.php?app=' . rawurlencode((string)$app['slug']) . '&link=' . (int)$lr['id'] . '&exp=' . $lt['exp'] . '&sig=' . $lt['sig'],
+            'tokenized' => true,
+        ];
+    }
+    $app['links'] = $tokenized;
+    $app['license_valid'] = kebell_license_is_valid($pdo);
     kebell_json(['ok' => true, 'source' => 'mysql', 'app' => $app]);
 }
 
@@ -162,6 +244,14 @@ if ($action === 'settings') {
 }
 
 if ($action === 'download' || $action === 'view') {
+    // Jalur penting: verifikasi lisensi di setiap aksi unduh/lihat.
+    // Unduh butuh token kapabilitas (scope download); lihat butuh
+    // lisensi yang valid. Tanpa itu: 403, link gateway pun menolak.
+    if ($action === 'download') {
+        kebell_license_require_token($pdo, 'download');
+    } elseif (!kebell_license_is_valid($pdo)) {
+        kebell_json(['ok' => false, 'error' => 'Lisensi tidak valid — aktifkan lisensi di php/license.php.'], 403);
+    }
     $slug = kebell_clean_text($_POST['slug'] ?? '', 150);
     $kind = kebell_clean_text($_POST['kind'] ?? 'download', 20);
     if (!in_array($kind, ['download', 'mirror'], true)) {
@@ -186,6 +276,9 @@ if ($action === 'download' || $action === 'view') {
 }
 
 if ($action === 'favorite') {
+    if (!kebell_license_is_valid($pdo)) {
+        kebell_json(['ok' => false, 'error' => 'Lisensi tidak valid — aktifkan lisensi di php/license.php.'], 403);
+    }
     $slug = kebell_clean_text($_POST['slug'] ?? '', 150);
     $token = kebell_clean_text($_POST['token'] ?? '', 64);
     if (!preg_match('/^[a-f0-9]{32,64}$/', $token)) {

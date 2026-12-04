@@ -101,6 +101,7 @@ CREATE TABLE IF NOT EXISTS app_links (
   sort_order INT NOT NULL DEFAULT 0,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
+  UNIQUE KEY uk_app_links_app_kind (app_id, kind),
   KEY idx_app_links_app (app_id, kind, sort_order),
   CONSTRAINT fk_app_links_app
     FOREIGN KEY (app_id) REFERENCES apps (id)
@@ -227,6 +228,55 @@ CREATE TABLE IF NOT EXISTS activity_logs (
     ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Log aktivitas admin';
+
+-- ------------------------------------------------------------
+-- licenses: kunci lisensi produk (lihat php/license.php).
+-- license_key unik: kunci resmi berformat KB1.<payload>.<tanda>
+-- (payload JSON base64url, tanda HMAC-SHA256 / Ed25519 dengan
+-- public key di config), kunci trial berformat TRIAL-<hex> dan
+-- hanya dicek masa berlakunya (tanpa tanda tangan generator).
+-- status: trial | pending | active | expired | revoked.
+-- last_verified_at: verifikasi terakhir (cache hasil 6 jam ada
+-- di settings license_cache_until / license_cache_status).
+-- UNIQUE KEY pada license_key membuat INSERT ... ON DUPLICATE KEY
+-- UPDATE di installer / php/license.php bekerja sebagai upsert.
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS licenses (
+  id               INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  license_key      VARCHAR(500) NOT NULL,
+  product_slug     VARCHAR(100) NOT NULL DEFAULT 'kebell-download',
+  domain           VARCHAR(255) NOT NULL DEFAULT '',
+  expires_at       TIMESTAMP NULL DEFAULT NULL,
+  status           VARCHAR(20) NOT NULL DEFAULT 'pending',
+  last_verified_at TIMESTAMP NULL DEFAULT NULL,
+  created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                   ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_licenses_key (license_key(191)),
+  KEY idx_licenses_status (status, expires_at),
+  KEY idx_licenses_domain (domain)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Kunci lisensi (trial / resmi, lihat php/license.php)';
+
+-- ------------------------------------------------------------
+-- license_verifications: jejak setiap verifikasi lisensi
+-- (hash SHA-256 kunci — BUKAN kunci mentah — domain, IP, waktu).
+-- Dipakai deteksi anomali di php/license.php: 1 kunci dipakai di
+-- lebih dari 3 domain berbeda dalam 24 jam -> lisensi ditangguhkan
+-- otomatis. Baris lama boleh dibersihkan berkala (retensi 30 hari).
+-- ------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS license_verifications (
+  id               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  license_key_hash CHAR(64) NOT NULL,
+  domain           VARCHAR(255) NOT NULL DEFAULT '',
+  ip_address       VARCHAR(45) NULL,
+  created_at       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_licver_hash (license_key_hash, created_at),
+  KEY idx_licver_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  COMMENT='Jejak verifikasi lisensi (deteksi anomali multi-domain)';
 
 -- ------------------------------------------------------------
 -- announcements: banner pengumuman yang tampil di halaman

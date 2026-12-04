@@ -1,9 +1,9 @@
 # Fitur Kebell Download
 
-**Total: 172 fitur** — semuanya sudah diimplementasikan di kode
+**Total: 201 fitur** — semuanya sudah diimplementasikan di kode
 (`index.html`, `css/style.css`, `js/app.js`, `js/admin.js`,
 `js/security.js`, `php/`, `database/`, `install/`), bukan janji. Nomor di bawah
-berurutan 1–172.
+berurutan 1–201.
 
 ## A. Publik — Pencarian dan Penemuan (1–25)
 
@@ -181,7 +181,7 @@ berurutan 1–172.
 
 ## I. Database dan cPanel (151–162)
 
-151. Skema MySQL/MariaDB (`database/schema.sql`, 10 tabel, InnoDB, utf8mb4).
+151. Skema MySQL/MariaDB (`database/schema.sql`, 12 tabel, InnoDB, utf8mb4).
 152. Skema SQLite setara (`database/schema.sqlite.sql`).
 153. Data awal SQL (`database/seed.sql`: 12 APK, 8 kategori, 24 link).
 154. Foreign key dan index (category_id, downloads, views, created_at, slug unik).
@@ -196,13 +196,48 @@ berurutan 1–172.
 
 ## J. Installer Pertama Kali — cPanel Murni (163–172)
 
-163. Wizard instalasi 6 langkah berbahasa Indonesia (`install/index.php`): Syarat → Database → Import → Admin → Pengaturan → Selesai, tampilan gelap + aksen hijau senada situs.
+163. Wizard instalasi 7 langkah berbahasa Indonesia (`install/index.php`): Syarat → Database → Import → Admin → Lisensi (opsional) → Pengaturan → Selesai, tampilan gelap + aksen hijau senada situs.
 164. Cek persyaratan otomatis di langkah 1: PHP >= 8.0, ekstensi PDO MySQL, mysqli, mbstring, JSON, folder php/ dan install/ bisa ditulis, file schema.sql dan seed.sql ditemukan.
 165. Tes koneksi database lewat AJAX (`install/test-db.php`): cek server dulu lalu database, pesan error jelas per kasus (database belum dibuat, user/password salah, host tidak terjangkau).
-166. Import otomatis `database/schema.sql` + `database/seed.sql` dari server (10 tabel, 12 APK, 8 kategori, 24 link) dengan laporan per tabel: jumlah tabel dibuat dan baris disisipkan.
+166. Import otomatis `database/schema.sql` + `database/seed.sql` dari server (12 tabel termasuk `licenses` dan `license_verifications`, 12 APK, 8 kategori, 24 link) dengan laporan per tabel: jumlah tabel dibuat dan baris disisipkan.
 167. Upload file .sql sendiri di installer: validasi ekstensi .sql, ukuran maks 10 MB, hanya pernyataan CREATE / INSERT / ALTER / SET / USE yang diizinkan; DROP DATABASE, GRANT, DELETE, dan TRUNCATE ditolak sebelum dieksekusi; file upload dihapus setelah import.
 168. Buat akun admin pertama di wizard (langkah 4): username, password minimal 8 karakter (huruf + angka) + konfirmasi, email admin, nama situs; password disimpan dengan password_hash() PHP, bukan plaintext.
-169. Pengaturan situs di wizard (langkah 5): nama web, tagline, URL situs, email kontak, dan pilihan izinkan pendaftaran — tersimpan ke tabel settings.
+169. Pengaturan situs di wizard (langkah 6): nama web, tagline, URL situs, email kontak, dan pilihan izinkan pendaftaran — tersimpan ke tabel settings.
 170. Installer terkunci setelah selesai: `install.lock` dibuat, `php/config.php` ditulis otomatis dari template (kredensial dari environment, tanpa hardcode), folder `install/` dikunci `.htaccess` (Require all denied), dan ada tombol "Kunci Installer" di halaman selesai.
 171. Keamanan installer: CSRF token per langkah (diganti tiap langkah), sanitasi semua input, rate limit tes koneksi (maks 10 percobaan per 10 menit), password/kredensial tidak pernah ditulis ke log atau ditampilkan di halaman hasil, dan installer diblokir total bila sudah terinstal.
 172. Redirect otomatis ke installer: `php/api.php?action=status` melaporkan `installed: false` bila database belum terhubung, dan `js/app.js` mengarahkan pengunjung ke `install/`; bila hosting statis tanpa PHP, situs tetap jalan dengan fallback `data/apps.json` + localStorage.
+
+## K. Lisensi, Backup, dan Statistik Baru (173–190)
+
+173. Tabel `licenses` di `database/schema.sql` dan `database/schema.sqlite.sql` (license_key unik, product_slug, domain, expires_at, status, last_verified_at) + seed lisensi trial 14 hari.
+174. Klien lisensi `php/license.php`: verifikasi tanda tangan kunci resmi format `KB1.<data>.<tanda>` — HMAC-SHA256 (secret) atau Ed25519/RSA (`openssl_verify`) dengan public key dari config/settings — lalu cek domain `$_SERVER['HTTP_HOST']` dan masa berlaku.
+175. Cache hasil verifikasi lisensi 6 jam (settings `license_cache_until` / `license_cache_status` + `licenses.last_verified_at`), supaya tidak verifikasi tiap request.
+176. Halaman aktivasi lisensi (`php/license.php`): form masukkan kunci + tombol aktivasi online ke URL generator dari settings (`license_generator_url`), fallback verifikasi offline dengan public key bila generator tidak bisa dihubungi.
+177. Panel admin diblokir bila lisensi tidak valid (HTTP 403 dari `php/admin-api.php`, kecuali aksi `license_status` dan `activate_license` supaya admin bisa memperbaiki lisensinya); situs publik tetap tampil dengan banner "Lisensi tidak valid".
+178. Installer langkah 5 "Lisensi" (opsional): boleh dilewati dengan lisensi trial 14 hari — kunci trial dibuat lokal di server dan hanya dicek masa berlakunya; kunci resmi ditempel di langkah yang sama.
+179. Backup database `php/backup.php`: ekspor semua tabel ke SQL lewat PDO (CREATE TABLE + INSERT, tanpa butuh akses shell/mysqldump) + `data/apps.json` ke dalam satu file ZIP; `php/config.php` tidak ikut backup.
+180. Unduh backup server lewat panel admin (tombol "Backup Server (ZIP)") — butuh sesi admin PHP + token CSRF (`php/admin-api.php?action=csrf_token`).
+181. Retensi backup otomatis: file lebih tua dari 7 hari dihapus, maksimal 5 file terbaru disimpan di `storage/backups/` (folder diproteksi `.htaccess` deny).
+182. Notifikasi update versi APK (`js/app.js`): versi di data dibandingkan dengan versi terakhir yang dilihat (localStorage) — ada update: toast + badge "N update" di samping tombol Riwayat; kunjungan pertama hanya merekam versi tanpa notifikasi.
+183. Ekspor riwayat unduhan ke CSV (selain JSON yang sudah ada): kolom nama, jenis_link, waktu, dikutip ganda (RFC 4180), file `riwayat-unduhan-kebell.csv`.
+184. Statistik pengunjung harian di admin (`js/admin.js`): grafik canvas 7 hari terakhir (unduhan hijau, dilihat biru) + daftar per hari, sumber `php/admin-api.php?action=daily_stats` (tabel `views` + `downloads`); fallback mode statis dari riwayat browser.
+185. Endpoint statistik harian `php/admin-api.php?action=daily_stats`: jumlah unduhan dan dilihat per hari selama 7 hari terakhir.
+186. Perbaikan bug HY093 di semua tempat: `ON DUPLICATE KEY UPDATE` memakai pola `VALUES()` (`value = VALUES(`value`)`, `url = VALUES(url)`) sehingga placeholder bernama hanya muncul sekali — PDO native tidak lagi menolak (lihat `SECURITY.md`).
+187. Langkah 4 installer idempotent dan email opsional: admin yang sama di-retry di-UPDATE (bukan duplikat), dan bila simpan `admin_email` gagal, admin tetap tersimpan lalu lanjut dengan peringatan — langkah 4 tidak lagi gagal total.
+188. Pesan error HY093 khusus (`kb_pdo_error_message()` di installer, `kebell_admin_pdo_message()` di admin-api): menjelaskan penyebab (placeholder dipakai dua kali + PDO native) dan perbaikannya.
+189. `UNIQUE KEY uk_app_links_app_kind (app_id, kind)` di skema MySQL dan SQLite: upsert link unduh utama di `php/admin-api.php` benar-benar memperbarui baris lama, bukan menyisipkan duplikat.
+190. Status lisensi tampil di dashboard admin (`js/admin.js` → `php/admin-api.php?action=license_status`) dengan tautan ke halaman aktivasi; aktivasi lisensi dari panel admin lewat `activate_license`.
+
+## L. Pengerasan Anti-Crack Lisensi (191–201)
+
+191. Token kapabilitas berumur pendek (format `KB2.<data>.<tanda>`, 6 jam, terikat domain + product_slug + scope) dari server lisensi (`php/license.php`): fitur penting tidak lagi cukup dengan cek kunci sekali — mutasi admin, export server, dan unduhan butuh token yang masih berlaku.
+192. Link unduh ditokenisasi: URL asli tidak pernah dikirim ke browser — `php/api.php` hanya mengirim gateway `php/download.php?app=…&link=…&exp=…&sig=…` (HMAC per-link + masa berlaku 15 menit, terikat token lisensi); gateway memeriksa token lalu 302 ke URL asli dan mencatat unduhan. Tanpa token valid, link tidak bisa dipakai.
+193. Endpoint export server `php/admin-api.php?action=export_data` (apps + categories + app_links + settings dari MySQL) — butuh sesi admin + token kapabilitas scope `export`; tombol "Export Server (JSON)" di panel admin → Database.
+194. Cek lisensi tersebar di banyak jalur, bukan satu titik: `php/api.php` (unduh butuh token, lihat/favorit butuh lisensi valid, detail hanya memberi link bertoken), `php/admin-api.php` (semua aksi butuh lisensi valid + mutasi/export butuh token), `install/index.php` langkah 1 (cek integritas file inti), dan halaman admin (status lisensi + token + integritas di dashboard).
+195. Cek integritas file inti: `php/integrity.json` berisi hash SHA-256 file inti (`php/license.php`, `php/admin-api.php`, `php/api.php`, `php/db.php`, `php/backup.php`, `php/download.php`, `install/index.php`) — dicek di admin-api, gateway unduh, dan installer; bila hash tidak cocok / tanda tangan manifest tidak cocok, admin dan unduhan diblokir. Manifest idealnya ditandatangani server lisensi (diambil saat aktivasi online).
+196. Deteksi encoding: `php/license.php` mendeteksi apakah file ter-encode ionCube / SourceGuardian; config `license_require_encoded` bisa memaksa file wajib ter-encode (bila masih source polos, admin diblokir).
+197. Panduan encoding di `SECURITY.md`: cara meng-encode file inti dengan ionCube Encoder / SourceGuardian sebelum distribusi (termasuk urutan: encode dulu, baru buat manifest integritas; loader wajib aktif di server).
+198. Binding kunci diperketat: HMAC-SHA256 + Ed25519, terikat domain + product_slug + versi produk (`ver` di payload, harus sama dengan versi yang berjalan) + tanggal kedaluwarsa.
+199. Pencatatan verifikasi + deteksi anomali: setiap verifikasi dicatat di tabel `license_verifications` (hash SHA-256 kunci — bukan kunci mentah — domain, IP, waktu); 1 kunci dipakai di lebih dari 3 domain berbeda dalam 24 jam → lisensi ditangguhkan otomatis (`suspended`) dan admin diblokir.
+200. Klien mengirim domain + versi produk saat verifikasi/aktivasi online ke server lisensi (payload `domain`, `product`, `version`, `action`).
+201. Hanya public key di repo: `php/config.example.php` hanya berisi placeholder public key / URL generator (kosong secara default); tidak ada private key atau secret apa pun di repo — secret hanya ada di server generator lisensi.

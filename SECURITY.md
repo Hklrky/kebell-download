@@ -39,6 +39,144 @@
 - **SQL injection**: semua query PHP memakai **PDO prepared statement**
   dengan `bindValue` / parameter bernama. Tidak ada nilai pengguna yang
   ditempel ke string SQL. `PDO::ATTR_EMULATE_PREPARES => false`.
+- **Perbaikan HY093 (2026-12-04)**: PDO native menolak placeholder
+  bernama yang dipakai dua kali dalam satu statement
+  (`SQLSTATE[HY093]: Invalid parameter number`) — dulu terjadi di
+  `ON DUPLICATE KEY UPDATE \`value\` = :v` (langkah 4/5 installer
+  dan `php/admin-api.php`). Semua tempat diperbaiki ke pola
+  `ON DUPLICATE KEY UPDATE \`value\` = VALUES(\`value\`)` /
+  `url = VALUES(url)` sehingga placeholder hanya muncul sekali.
+  Pesan error HY093 kini dijelaskan khusus (`kb_pdo_error_message()`
+  di installer, `kebell_admin_pdo_message()` di admin-api). Langkah 4
+  installer juga idempotent (retry memperbarui admin yang sama, bukan
+  duplikat) dan email admin opsional.
+- **Lisensi (`php/license.php`)**: kunci resmi `KB1.<data>.<tanda>`
+  diverifikasi tanda tangannya (HMAC-SHA256 / Ed25519 dengan public
+  key), domain, dan masa berlaku; hasil di-cache 6 jam. Panel admin
+  diblokir (403) bila lisensi tidak valid; situs publik tetap tampil
+  dengan banner. Private key generator JANGAN PERNAH disimpan di
+  server ini — hanya public key. Pemeriksaan lisensi di sisi server
+  tidak bisa 100% anti-crack (yang pegang file server bisa mengubah
+  pemeriksaannya); jangan klaim sebaliknya.
+- **Backup (`php/backup.php`)**: hanya untuk sesi admin aktif +
+  token CSRF (token sesi admin); file backup di `storage/backups/`
+  diproteksi `.htaccess` deny; `php/config.php` (berisi password
+  database) TIDAK ikut ke dalam ZIP backup; retensi 7 hari / maks
+  5 file.
+
+## Pengerasan lisensi — anti-crack berlapis
+
+Satu cek lisensi di satu file mudah dihapus. Karena itu Kebell
+memakai 8 lapisan sekaligus (arsitektur lengkap di `README.md`
+bagian "Arsitektur anti-crack"):
+
+1. **Token kapabilitas 6 jam (KB2.*)** dari server lisensi —
+   kunci (`KB1.*`) hanya untuk mendapatkan token; mutasi admin,
+   export server, dan unduhan butuh token yang masih berlaku.
+2. **Link unduh ditokenisasi** — URL asli tidak pernah ke browser;
+   gateway `php/download.php` memeriksa token per-link (HMAC,
+   15 menit) + lisensi + integritas, baru redirect 302.
+3. **Cek tersebar** — `php/api.php`, `php/admin-api.php`,
+   `php/download.php`, `install/index.php` langkah 1, dashboard
+   admin. Menghapus satu cek tidak membuka semua jalur.
+4. **Integritas file inti** — hash SHA-256 di `php/integrity.json`;
+   bila file inti berubah, admin dan gateway diblokir. Manifest
+   idealnya ditandatangani server lisensi (diambil saat aktivasi
+   online; `php/license.php` menyimpan `integrity_manifest` dari
+   generator bila dikirim).
+5. **Encoding file inti** — lihat panduan di bawah.
+6. **Pencatatan + anomali** — tabel `license_verifications`
+   (hash kunci, domain, IP, waktu); > 3 domain / 24 jam untuk satu
+   kunci → lisensi `suspended` otomatis.
+7. **Binding kunci** — domain + product_slug + versi produk + expiry;
+   klien mengirim domain + versi saat verifikasi online.
+8. **Fail closed (opsional)** — config `license_require_server: true`
+   menolak fitur bertoken bila server lisensi tidak menjawab
+   (default `false` = fallback token offline, lebih lemah).
+
+### Meng-encode file inti (ionCube / SourceGuardian)
+
+Encode dilakukan DISTRIBUTOR (yang memegang kunci), BUKAN di server
+user, dan SELALU sebelum membuat manifest integritas:
+
+**ionCube Encoder:**
+1. Instal ionCube Encoder di mesin build (bukan di server user).
+2. Encode file inti saja: `php/license.php`, `php/admin-api.php`,
+   `php/api.php`, `php/download.php`, `php/db.php`, `php/backup.php`,
+   `install/index.php`. Jangan encode `php/config.php` (ditulis
+   installer) dan jangan encode file HTML/JS/CSS.
+3. Aktifkan **ionCube Loader** di server user (cPanel → Select PHP
+   Version → centang `ioncube_loader`, atau minta hosting
+   mengaktifkannya). Tanpa loader, file ter-encode tidak jalan sama
+   sekali — itu sengaja.
+4. Uji di server staging dengan loader aktif SEBELUM distribusi.
+
+**SourceGuardian:**
+1. Encode file yang sama dengan SourceGuardian (pilih target PHP
+   yang sama dengan server user, misal PHP 8.0+).
+2. Instal **SourceGuardian Loader** (`ixed`) di server user dengan
+   cara yang sama seperti ionCube Loader di atas.
+3. Uji di staging dengan loader aktif.
+
+**Setelah encoding (wajib, urutannya penting):**
+1. Hitung hash SHA-256 file HASIL ENCODE, lalu buat / perbarui
+   `php/integrity.json` dari hash tersebut (bukan dari source polos).
+   Manifest dari source polos akan SELALU mismatch terhadap file
+   ter-encode.
+2. Minta server lisensi menandatangani manifest (field `signature`)
+   — aktivasi online mengambil manifest bertanda tangan dari
+   generator bila generator mengirimkannya.
+3. Bila memakai `license_require_encoded: true` di config, server
+   menolak jalan bila file lisensi masih source polos.
+4. Simpan source polos HANYA di mesin build / repo privat —
+   jangan pernah ikutkan dalam paket distribusi.
+
+**Yang encoding TIDAK lakukan (jangan salah paham):**
+encoding saja TIDAK CUKUP — obfuscation/encoding hanya menaikkan
+biaya membaca dan mengubah kode, bukan membuatnya mustahil.
+Kekuatan sebenarnya adalah KOMBINASI: encoding + verifikasi
+server (token 6 jam) + manifest integritas bertanda tangan +
+pencatatan anomali. Tanpa server lisensi, file ter-encode pun
+tetap bisa diutak-atik oleh yang ahli dan punya waktu.
+
+## Batas yang jujur (baca sebelum mengklaim aman)
+
+- **Tidak ada yang 100% mustahil di-crack** bila penyerang pegang
+  full source code + akses tulis ke server. Ia selalu bisa mengubah
+  kode pemeriksaannya sendiri — termasuk menghapus cek lisensi,
+  memalsukan manifest, atau mematikan loader check. Target kami:
+  crack butuh waktu/skill tinggi, butuh mengubah BANYAK tempat
+  sekaligus, dan mudah ketahuan.
+- **Titik lemah yang tersisa:**
+  - *Fallback token offline* (default aktif): bila server lisensi
+    tidak terjangkau, token dibuat lokal dari kunci yang
+    terverifikasi. Ini menjaga situs tetap jalan, tapi penyerang
+    yang sudah di server bisa memakai jalur ini. Mitigasi: set
+    `license_require_server: true` bila uptime server lisensi
+    terjamin.
+  - *Manifest integritas tanpa tanda tangan*: hash cocok saja tidak
+    cukup — penyerang yang bisa mengubah file juga bisa mengubah
+    manifestnya. Mitigasi: manifest bertanda tangan dari server
+    lisensi (diambil saat aktivasi online) + encoding.
+  - *Deteksi encoding dari dalam file itu sendiri*: file yang sudah
+    diubah penyerang bisa memalsukan status "ter-encode". Mitigasi:
+    manifest + token server, bukan deteksi ini saja.
+  - *Mode statis (tanpa PHP/MySQL)*: situs fallback `data/apps.json`
+    + localStorage tidak punya lisensi sama sekali — link contoh di
+    JSON statis memang tidak dilindungi gateway. Perlindungan penuh
+    hanya berlaku di mode server (PHP + MySQL).
+  - *Kunci trial*: trial dibuat lokal tanpa tanda tangan generator —
+    sengaja, karena trial memang untuk coba-coba 14 hari. Jangan
+    pakai trial untuk distribusi berbayar.
+  - *Secret HMAC / public key di server user*: public key memang
+    harus ada di server untuk verifikasi; HMAC secret sisi
+    verifikasi sebaiknya diganti Ed25519 (public key saja) bila
+    memungkinkan, karena secret yang bocor memungkinkan pembuatan
+    kunci palsu.
+- **Yang membuat crack mudah ketahuan:** manifest mismatch memblokir
+  admin + gateway; token server tidak keluar tanpa kunci valid;
+  anomali multi-domain tercatat dan men-suspend kunci otomatis;
+  setiap verifikasi tercatat (hash kunci, domain, IP, waktu).
 - **Blokir file sensitif**: `.htaccess` menolak akses ke `database/`,
   `php/config.php`, dan file tersembunyi (`.htaccess`, `.cpanel.yml`).
 - **Konfirmasi hapus**: hapus APK / kategori / hapus massal / reset

@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS app_links (
   FOREIGN KEY (app_id) REFERENCES apps (id)
     ON UPDATE CASCADE ON DELETE CASCADE
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uk_app_links_app_kind ON app_links (app_id, kind);
 CREATE INDEX IF NOT EXISTS idx_app_links_app ON app_links (app_id, kind, sort_order);
 
 -- downloads: satu baris per klik unduh.
@@ -148,6 +149,18 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 CREATE INDEX IF NOT EXISTS idx_activity_admin ON activity_logs (admin_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_logs (created_at);
 
+-- license_verifications: jejak verifikasi lisensi (hash kunci,
+-- domain, IP, waktu) untuk deteksi anomali multi-domain.
+CREATE TABLE IF NOT EXISTS license_verifications (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  license_key_hash TEXT NOT NULL,
+  domain           TEXT NOT NULL DEFAULT '',
+  ip_address       TEXT,
+  created_at       TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_licver_hash ON license_verifications (license_key_hash, created_at);
+CREATE INDEX IF NOT EXISTS idx_licver_created ON license_verifications (created_at);
+
 -- announcements: banner pengumuman halaman utama.
 CREATE TABLE IF NOT EXISTS announcements (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -156,3 +169,20 @@ CREATE TABLE IF NOT EXISTS announcements (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_announcements_active ON announcements (is_active, created_at);
+
+-- licenses: kunci lisensi produk (lihat php/license.php).
+-- Kunci resmi: KB1.<payload>.<tanda> (tanda HMAC-SHA256 / Ed25519).
+-- Kunci trial: TRIAL-<hex>, hanya dicek masa berlakunya.
+CREATE TABLE IF NOT EXISTS licenses (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  license_key      TEXT NOT NULL UNIQUE,
+  product_slug     TEXT NOT NULL DEFAULT 'kebell-download',
+  domain           TEXT NOT NULL DEFAULT '',
+  expires_at       TEXT,
+  status           TEXT NOT NULL DEFAULT 'pending',
+  last_verified_at TEXT,
+  created_at       TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_licenses_status ON licenses (status, expires_at);
+CREATE INDEX IF NOT EXISTS idx_licenses_domain ON licenses (domain);

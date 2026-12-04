@@ -202,6 +202,7 @@
     <ul id="historyList"></ul>
     <div class="detail-actions">
       <button class="btn" id="exportHistoryBtn">⬇ Ekspor Riwayat (JSON)</button>
+      <button class="btn" id="exportHistoryCsvBtn">⬇ Ekspor Riwayat (CSV)</button>
       <button class="btn btn-danger" id="clearHistoryBtn">Hapus Riwayat</button>
     </div>
   </div>
@@ -249,6 +250,11 @@
               <canvas id="admChart" width="340" height="170" aria-label="Grafik 6 APK teratas berdasarkan unduhan"></canvas>
               <h4>Top 5 APK</h4>
               <ul id="admTopList"></ul>
+              <h4>Pengunjung Harian (7 Hari Terakhir)</h4>
+              <canvas id="admDailyChart" width="340" height="170" aria-label="Grafik pengunjung harian 7 hari terakhir"></canvas>
+              <ul id="admDailyList"></ul>
+              <h4>Lisensi</h4>
+              <div id="admLicenseStatus"><p>Memeriksa status lisensi…</p></div>
             </div>
           </section>
 
@@ -323,6 +329,8 @@
               <p>
                 <label class="btn">📥 Import JSON <input type="file" id="adminImportFile" accept=".json,application/json" hidden></label>
                 <button class="btn" id="adminBackup">💾 Backup (JSON)</button>
+                <button class="btn" id="adminBackupServer">⬇ Backup Server (ZIP)</button>
+                <button class="btn" id="adminExportServer">⬇ Export Server (JSON)</button>
                 <label class="btn">♻️ Restore Backup <input type="file" id="adminRestoreFile" accept=".json,application/json" hidden></label>
                 <button class="btn btn-danger" id="adminReset">Reset ke Data Contoh</button>
               </p>
@@ -369,7 +377,7 @@
 <noscript><p style="text-align:center;padding:20px">Kebell Download butuh JavaScript aktif untuk pencarian, filter, dan unduhan.</p></noscript>
 <!-- Instalasi pertama kali: bila database belum terhubung, js/app.js
      memeriksa php/api.php?action=status lalu mengarahkan ke install/
-     (wizard 6 langkah). Hapus folder install/ setelah instalasi selesai. -->
+     (wizard 7 langkah). Hapus folder install/ setelah instalasi selesai. -->
 <script src="js/security.js"></script>
 <script src="js/app.js"></script>
 <script src="js/admin.js"></script>

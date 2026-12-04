@@ -15,9 +15,9 @@ manual di bawah ini. Import manual hanya bila wizard tidak dipakai.
 
 | File | Isi |
 | --- | --- |
-| `schema.sql` | MySQL / MariaDB, 10 tabel, InnoDB, utf8mb4 |
+| `schema.sql` | MySQL / MariaDB, 12 tabel (termasuk `licenses` + `license_verifications`), InnoDB, utf8mb4 |
 | `schema.sqlite.sql` | SQLite, setara dengan `schema.sql` |
-| `seed.sql` | Data awal: 8 kategori, 12 APK, 24 link, 1 admin, 4 setting, 1 pengumuman |
+| `seed.sql` | Data awal: 8 kategori, 12 APK, 24 link, 1 admin, 4 setting, 1 pengumuman, 1 lisensi trial |
 | `README-database.md` | File ini |
 
 ## Tabel

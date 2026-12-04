@@ -10,6 +10,7 @@
   var COMPARE_KEY = 'kebell_compare_v1';
   var SETTINGS_KEY = 'kebell_settings_v1';
   var VISITOR_KEY = 'kebell_visitor_v1';
+  var VERSIONS_KEY = 'kebell_seen_versions_v1';
 
   var state = {
     apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#22c55e', accent2: '#a3e635' } },
@@ -74,6 +75,7 @@
     state.favorites = loadJSON(FAV_KEY, []);
     state.history = loadJSON(HIST_KEY, []);
     state.compare = loadJSON(COMPARE_KEY, []);
+    state.versionUpdates = [];
     var saved = loadJSON(KEY, null);
     var settings = loadJSON(SETTINGS_KEY, null);
     if (settings) state.site = Object.assign(state.site, settings);
@@ -86,6 +88,7 @@
         .catch(function () { return null; })
         .then(function (d) {
           if (d && d.installed === false) window.location.replace('install/');
+          if (d && d.license_valid === false) showLicenseBanner(d.license_reason || 'Lisensi tidak valid.');
         });
     } catch (e) { /* abaikan: mode statis tetap jalan */ }
     // Coba API server dulu, fallback ke JSON statis.
@@ -111,6 +114,13 @@
     if (saved && saved.apps) { state.apps = saved.apps; state.categories = saved.categories || []; }
   }
   function normalizeServerApp(a) {
+    // Link dari server berupa gateway bertoken (php/download.php?...),
+    // dipilih berdasarkan kind — URL asli tidak pernah sampai ke sini.
+    var links = Array.isArray(a.links) ? a.links : [];
+    var byKind = function (kind) {
+      var l = links.filter(function (x) { return x.kind === kind; });
+      return l.length ? l[0].url : '';
+    };
     return {
       id: a.slug || a.id, name: a.name, developer: a.developer, category: a.category_slug || a.category,
       version: a.version, sizeMB: Number(a.size_mb || a.sizeMB || 0), sizeText: a.size_text || a.sizeText || '',
@@ -120,8 +130,8 @@
       tags: typeof a.tags === 'string' ? a.tags.split(',') : (a.tags || []),
       minAndroid: a.min_android || a.minAndroid, featured: !!a.is_featured, isNew: !!a.is_new, isHot: !!a.is_hot,
       active: a.is_active !== 0, updated: a.updated_at || a.updated,
-      downloadUrl: (a.links && a.links[0] && a.links[0].url) || a.downloadUrl || '',
-      mirrorUrl: a.mirrorUrl || ''
+      downloadUrl: byKind('download') || a.downloadUrl || '',
+      mirrorUrl: byKind('mirror') || a.mirrorUrl || ''
     };
   }
 
@@ -247,7 +257,79 @@
     try { localStorage.setItem('kebell_theme_v1', dark ? 'dark' : 'light'); } catch (e) {}
   }
 
-  function renderAll() { applyTheme(); renderAnnouncement(); renderStats(); renderSections(); renderCategories(); renderList(); }
+  function renderAll() { applyTheme(); renderAnnouncement(); renderStats(); renderSections(); renderCategories(); renderList(); checkVersionUpdates(); }
+
+  /* Banner lisensi di situs publik (situs tetap tampil, hanya banner).
+     Status lisensi berasal dari php/api.php?action=status. */
+  function showLicenseBanner(reason) {
+    if (document.getElementById('licenseBanner')) return;
+    var bar = document.createElement('div');
+    bar.id = 'licenseBanner';
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'background:#450a0a;color:#fecaca;text-align:center;padding:10px 16px;font-size:.92rem';
+    bar.textContent = 'Lisensi tidak valid — ' + reason + ' ';
+    var a = document.createElement('a');
+    a.href = 'php/license.php'; a.textContent = 'Aktifkan lisensi';
+    a.style.cssText = 'color:#fca5a5;text-decoration:underline';
+    bar.appendChild(a);
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+
+  /* Notifikasi update versi APK: bandingkan versi di data terbaru
+     dengan versi yang terakhir dilihat (localStorage). Kunjungan
+     pertama hanya merekam versi tanpa notifikasi. Update yang
+     ditemukan: toast + badge "N update" di samping tombol Riwayat. */
+  function checkVersionUpdates() {
+    if (!state.apps.length) return;
+    var seen = loadJSON(VERSIONS_KEY, null);
+    var now = {};
+    state.apps.forEach(function (a) { now[String(a.id)] = String(a.version || ''); });
+    if (!seen) { saveJSON(VERSIONS_KEY, now); state.versionUpdates = []; return; }
+    var updates = [];
+    state.apps.forEach(function (a) {
+      var old = seen[String(a.id)];
+      var cur = String(a.version || '');
+      if (old !== undefined && old !== '' && cur !== '' && old !== cur) {
+        updates.push({ id: a.id, name: a.name, from: old, to: cur });
+      }
+    });
+    state.versionUpdates = updates;
+    saveJSON(VERSIONS_KEY, now);
+    renderUpdateBadge();
+    if (updates.length) {
+      var names = updates.slice(0, 3).map(function (u) { return u.name + ' v' + u.from + ' → v' + u.to; }).join(', ');
+      toast('Pembaruan tersedia (' + updates.length + '): ' + names + (updates.length > 3 ? '…' : ''));
+    }
+  }
+  function renderUpdateBadge() {
+    var btn = $('historyBtn'); if (!btn || !btn.parentNode) return;
+    var badge = $('updateBadge');
+    var n = (state.versionUpdates || []).length;
+    if (!n) { if (badge) badge.remove(); return; }
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.id = 'updateBadge';
+      badge.title = 'Pembaruan versi APK tersedia — klik Riwayat untuk melihat, versi terbaru ada di daftar APK';
+      badge.style.cssText = 'background:#dc2626;color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:middle';
+      btn.parentNode.insertBefore(badge, btn.nextSibling);
+    }
+    badge.textContent = n + ' update';
+    badge.setAttribute('aria-label', n + ' pembaruan versi APK tersedia');
+  }
+
+  /* Ekspor riwayat unduhan ke CSV (selain JSON yang sudah ada):
+     kolom nama, jenis_link, waktu; nilai dikutip ganda (RFC 4180). */
+  function exportHistoryCsv() {
+    var csvCell = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var lines = ['nama,jenis_link,waktu'];
+    state.history.forEach(function (h) {
+      lines.push([csvCell(h.name), csvCell(h.kind), csvCell(h.at)].join(','));
+    });
+    var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'riwayat-unduhan-kebell.csv'; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast('Riwayat diekspor ke CSV (' + state.history.length + ' baris).');
+  }
 
   function findApp(id) { return state.apps.find(function (a) { return String(a.id) === String(id); }); }
 
@@ -434,6 +516,8 @@
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'riwayat-unduhan-kebell.json'; a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
     });
+    var exportCsvBtn = $('exportHistoryCsvBtn');
+    if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportHistoryCsv);
     var logo = $('siteLogo');
     if (logo) {
       var clicks = 0, last = 0;
@@ -452,7 +536,8 @@
   window.KebellApp = {
     state: state, renderAll: renderAll, renderList: renderList, renderCategories: renderCategories,
     renderStats: renderStats, saveState: saveState, toast: toast, findApp: findApp, fmtNum: fmtNum,
-    getVisitorToken: getVisitorToken, openDetail: openDetail, doDownload: doDownload
+    getVisitorToken: getVisitorToken, openDetail: openDetail, doDownload: doDownload,
+    checkVersionUpdates: checkVersionUpdates, exportHistoryCsv: exportHistoryCsv
   };
 
   document.addEventListener('DOMContentLoaded', function () {

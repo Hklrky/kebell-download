@@ -9,6 +9,19 @@
  *   POST php/admin-api.php?action=delete_app (id)
  *   POST php/admin-api.php?action=change_password (old, new)
  *   POST php/admin-api.php?action=save_settings (JSON body)
+ *   GET  php/admin-api.php?action=export_data (JSON, butuh token export)
+ *
+ * Mutasi (save_app, delete_app, change_password, save_settings) dan
+ * export_data butuh token kapabilitas lisensi (scope admin/export),
+ * bukan cuma lisensi valid — lihat php/license.php.
+ *   GET  php/admin-api.php?action=daily_stats (7 hari terakhir)
+ *   GET  php/admin-api.php?action=license_status (boleh tanpa lisensi valid)
+ *   POST php/admin-api.php?action=activate_license (JSON body: license_key)
+ *
+ * Lisensi (php/license.php): semua aksi di bawah ini DIBLOKIR bila
+ * lisensi tidak valid (403), kecuali license_status dan
+ * activate_license — supaya admin bisa memperbaiki lisensinya.
+ * Situs publik tidak ikut diblokir (hanya banner, lihat license.php).
  *
  * Login memakai session PHP. Akun yang dibuat installer memakai
  * password_hash() PHP; akun lama dari seed (hash SHA-256) tetap bisa
@@ -17,6 +30,7 @@
  * Semua query memakai prepared statement.
  */
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/license.php';
 
 $cfg = kebell_config();
 session_name($cfg['session_name']);
@@ -36,6 +50,21 @@ function kebell_admin_log(PDO $pdo, ?int $adminId, string $action, string $detai
 {
     $stmt = $pdo->prepare('INSERT INTO activity_logs (admin_id, action, detail) VALUES (:a, :act, :d)');
     $stmt->execute([':a' => $adminId, ':act' => $action, ':d' => mb_substr($detail, 0, 500, 'UTF-8')]);
+}
+
+/**
+ * Pesan error PDO yang ramah, dengan penjelasan khusus HY093
+ * (placeholder bernama dipakai dua kali dalam satu statement saat
+ * PDO native; perbaikannya pakai VALUES(), bukan placeholder kedua).
+ * Lihat juga kb_pdo_error_message() di install/index.php.
+ */
+function kebell_admin_pdo_message(PDOException $e): string
+{
+    $msg = $e->getMessage();
+    if ($e->getCode() === 'HY093' || stripos($msg, 'HY093') !== false || stripos($msg, 'Invalid parameter number') !== false) {
+        return 'SQLSTATE[HY093] Invalid parameter number — sebuah placeholder bernama dipakai dua kali dalam satu statement SQL, dan PDO native menolaknya. Perbaiki dengan pola ON DUPLICATE KEY UPDATE `value` = VALUES(`value`) agar placeholder hanya muncul sekali. Detail: ' . $msg;
+    }
+    return $msg;
 }
 
 function kebell_require_admin(): int
@@ -105,6 +134,72 @@ if (time() - (int)($_SESSION['admin_login_at'] ?? 0) > 1800) {
     kebell_json(['ok' => false, 'error' => 'Sesi habis (30 menit), login lagi'], 401);
 }
 
+// Aksi lisensi: boleh jalan walau lisensi tidak valid, supaya admin
+// bisa melihat status dan memperbaiki lisensinya.
+if ($action === 'license_status') {
+    $c = kebell_license_check($pdo);
+    $tok = kebell_license_get_token($pdo);
+    $integ = kebell_license_check_integrity($pdo);
+    kebell_json(['ok' => true, 'license' => [
+        'valid' => $c['valid'], 'status' => $c['status'],
+        'key' => kebell_license_mask($c['key']), 'expires_at' => $c['expires_at'], 'reason' => $c['reason'],
+        'token' => $tok ? ['valid' => true, 'source' => $tok['source'], 'expires_at' => $tok['expires_at']] : ['valid' => false, 'source' => '', 'expires_at' => null],
+        'integrity' => ['status' => $integ['status'], 'checked' => $integ['checked'], 'reason' => $integ['reason']],
+        'encoding' => kebell_license_encoding_status(),
+    ]]);
+}
+
+if ($action === 'activate_license') {
+    $input = json_decode(file_get_contents('php://input'), true) ?: [];
+    $key = kebell_clean_text($input['license_key'] ?? '', 500);
+    $result = kebell_license_activate_online($pdo, $key);
+    kebell_admin_log($pdo, $adminId, 'aktivasi_lisensi', $result['ok'] ? 'Lisensi diaktifkan' : 'Aktivasi lisensi gagal');
+    kebell_json($result, $result['ok'] ? 200 : 400);
+}
+
+// Semua aksi admin lain diblokir bila lisensi tidak valid (403).
+kebell_license_require_admin($pdo);
+
+// Mutasi dan export server butuh token kapabilitas (6 jam, dari
+// server lisensi atau fallback offline) — bukan cuma lisensi valid.
+// Tanpa token: 403, walau sesi admin masih hidup.
+if (in_array($action, ['save_app', 'delete_app', 'change_password', 'save_settings', 'export_data'], true)) {
+    kebell_license_require_token($pdo, $action === 'export_data' ? 'export' : 'admin');
+}
+
+if ($action === 'export_data') {
+    $apps = $pdo->query('SELECT * FROM apps ORDER BY id ASC')->fetchAll();
+    $categories = $pdo->query('SELECT * FROM categories ORDER BY sort_order ASC')->fetchAll();
+    $links = $pdo->query('SELECT * FROM app_links ORDER BY app_id, sort_order ASC')->fetchAll();
+    $settings = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll(PDO::FETCH_KEY_PAIR);
+    // URL asli tidak ikut export JSON admin? Ikut — ini endpoint admin
+    // (sesi + token), bukan publik. Jangan bagikan file ini ke publik.
+    kebell_admin_log($pdo, $adminId, 'export_data', 'Export data server (JSON)');
+    kebell_json(['ok' => true, 'exported_at' => date('Y-m-d H:i:s'), 'apps' => $apps, 'categories' => $categories, 'app_links' => $links, 'settings' => $settings]);
+}
+
+// Token CSRF untuk php/backup.php (token = token sesi admin).
+// Dipakai js/admin.js (tombol Backup Server) — hanya untuk sesi
+// admin yang sudah login dan lisensinya valid (gate di atas).
+if ($action === 'csrf_token') {
+    kebell_json(['ok' => true, 'csrf' => (string)$_SESSION['admin_token']]);
+}
+
+if ($action === 'daily_stats') {
+    $days = [];
+    for ($i = 6; $i >= 0; $i--) {
+        $days[] = date('Y-m-d', strtotime("-$i days"));
+    }
+    $from = $days[0] . ' 00:00:00';
+    $dl = $pdo->query("SELECT DATE(created_at) AS d, COUNT(*) AS c FROM downloads WHERE created_at >= '$from' GROUP BY DATE(created_at)")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $vw = $pdo->query("SELECT DATE(created_at) AS d, COUNT(*) AS c FROM views WHERE created_at >= '$from' GROUP BY DATE(created_at)")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $out = [];
+    foreach ($days as $d) {
+        $out[] = ['date' => $d, 'downloads' => (int)($dl[$d] ?? 0), 'views' => (int)($vw[$d] ?? 0)];
+    }
+    kebell_json(['ok' => true, 'days' => $out]);
+}
+
 if ($action === 'stats') {
     $totalApps = (int)$pdo->query('SELECT COUNT(*) FROM apps')->fetchColumn();
     $totalDownloads = (int)$pdo->query('SELECT COALESCE(SUM(downloads),0) FROM apps')->fetchColumn();
@@ -160,8 +255,14 @@ if ($action === 'save_app') {
         kebell_admin_log($pdo, $adminId, 'tambah_app', $name . ' (' . $slug . ')');
     }
     if ($downloadUrl !== '') {
-        $pdo->prepare('INSERT INTO app_links (app_id, kind, label, url) VALUES (:app, "download", "Server Utama", :url) ON DUPLICATE KEY UPDATE url = :url')
-            ->execute([':app' => $id, ':url' => $downloadUrl]);
+        try {
+            // Pola VALUES(url): placeholder :url hanya muncul sekali.
+            // PDO native menolak placeholder yang dipakai dua kali (HY093).
+            $pdo->prepare('INSERT INTO app_links (app_id, kind, label, url) VALUES (:app, "download", "Server Utama", :url) ON DUPLICATE KEY UPDATE url = VALUES(url)')
+                ->execute([':app' => $id, ':url' => $downloadUrl]);
+        } catch (PDOException $e) {
+            kebell_json(['ok' => false, 'error' => kebell_admin_pdo_message($e)], 500);
+        }
     }
     kebell_json(['ok' => true, 'id' => $id]);
 }
@@ -202,11 +303,16 @@ if ($action === 'change_password') {
 if ($action === 'save_settings') {
     $input = json_decode(file_get_contents('php://input'), true) ?: [];
     $allowed = ['site_name', 'site_tagline', 'theme_accent', 'theme_accent2'];
-    $stmt = $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (:k, :v) ON DUPLICATE KEY UPDATE `value` = :v');
-    foreach ($allowed as $key) {
-        if (isset($input[$key])) {
-            $stmt->execute([':k' => $key, ':v' => kebell_clean_text((string)$input[$key], 200)]);
+    try {
+        // Pola VALUES(`value`): placeholder :v hanya muncul sekali (HY093).
+        $stmt = $pdo->prepare('INSERT INTO settings (`key`, `value`) VALUES (:k, :v) ON DUPLICATE KEY UPDATE `value` = VALUES(`value`)');
+        foreach ($allowed as $key) {
+            if (isset($input[$key])) {
+                $stmt->execute([':k' => $key, ':v' => kebell_clean_text((string)$input[$key], 200)]);
+            }
         }
+    } catch (PDOException $e) {
+        kebell_json(['ok' => false, 'error' => kebell_admin_pdo_message($e)], 500);
     }
     if (isset($input['announcement'])) {
         $pdo->prepare('INSERT INTO announcements (message, is_active) VALUES (:m, 1)')
