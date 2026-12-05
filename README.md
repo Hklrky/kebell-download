@@ -1,6 +1,6 @@
-# Kebell Download v4.3
+# Kebell Download v4.4
 
-Download APK aman, cepat, dan gratis. Mode malam/terang + aksen hijau/neon,
+Download APK aman, cepat, dan gratis. Mode malam/terang + aksen indigo-violet modern,
 pencarian live, filter kategori, sortir, favorit, riwayat, perbandingan APK,
 dan panel admin tersembunyi yang lengkap.
 

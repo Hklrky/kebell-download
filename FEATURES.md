@@ -1,9 +1,9 @@
 # Fitur Kebell Download
 
-**Total: 213 fitur** — semuanya sudah diimplementasikan di kode
+**Total: 224 fitur** — semuanya sudah diimplementasikan di kode
 (`index.html`, `css/style.css`, `js/app.js`, `js/admin.js`,
 `js/security.js`, `php/`, `database/`, `install/`), bukan janji. Nomor di bawah
-berurutan 1–213.
+berurutan 1–224.
 
 ## A. Publik — Pencarian dan Penemuan (1–25)
 
@@ -260,3 +260,16 @@ berurutan 1–213.
 212. Perbaikan tampilan offside/overflow: grid/kartu/statistik/footer memakai `minmax(min(…,100%),1fr)`, `min-width:0` + `overflow-wrap:anywhere` untuk teks panjang, header/search/actions membungkus rapi di HP, modal dibatasi viewport dan bisa di-scroll, tabel admin/perbandingan di-scroll horizontal di dalam wadahnya, canvas/QR/toast tidak melebihi layar.
 213. Mode malam/terang penuh lewat `data-theme` pada `<html>` (`js/theme.js` dimuat sebelum CSS agar tanpa kedip): toggle ikon SVG bulan/matahari + label Indonesia di header situs dan panel admin, pilihan tersimpan di localStorage, default mengikuti `prefers-color-scheme` dan berubah mengikuti sistem bila pengguna belum memilih.
 
+## O. Tampilan Modern v4.4 — Indigo-Violet + Slate (214–224)
+
+214. Palet visual baru tanpa aksen mencolok: indigo-violet (`#6366f1`/`#8b5cf6`) + slate di seluruh situs dan panel admin — mode terang putih/slate bersih, mode malam slate gelap elegan; mode malam/terang (`data-theme`, localStorage, `prefers-color-scheme`, toggle header + admin, tanpa kedip) tetap bekerja persis seperti sebelumnya.
+215. Hero dan header modern: judul dengan teks gradien indigo-violet, kartu statistik kaca (translusen + blur), header sticky kaca, kotak pencarian membulat dengan cincin fokus lembut, logo gradien indigo-violet.
+216. Kartu APK diperhalus: sudut membulat besar (20px), bayangan lembut berlapis, efek angkat saat hover, tombol Unduh gradien indigo-violet, badge lembut per tema, chip kategori aktif indigo penuh.
+217. Skeleton loading berdenyut halus di semua grid (Trending, Terpopuler, Terbaru, Paling Banyak Dikunjungi, Semua APK) selama data dimuat, plus teks "Memuat daftar APK…" — diganti data asli begitu selesai, mati di mode hemat data dan `prefers-reduced-motion`.
+218. Empty state rapi berikon untuk pencarian/filter kosong, kategori kosong, bagian kosong, favorit kosong, dan riwayat kosong; empty state daftar APK dilengkapi tombol "Reset Pencarian & Filter" yang membersihkan kata kunci, kategori, rating, ukuran, dan filter favorit sekaligus.
+219. Modal, toast, banner lisensi, dan badge update versi memakai gaya kelas CSS per tema (bukan inline style): modal beranimasi masuk + latar blur, latar belakang terkunci saat modal/panel admin terbuka, toast beraksen indigo dan aman dari area bawah HP (safe-area), kode QR berlatar putih agar tetap terpindai di mode malam.
+220. Panel admin modern: navigasi samping sticky dengan item aktif gradien indigo-violet, kartu/form/tabel slate bersih, tabel tetap di-scroll horizontal hanya di dalam wadahnya, grafik canvas dibatasi lebar maksimum (tidak melar di layar lebar) dengan batang indigo/violet dan judul legenda yang tidak terpotong, daftar kategori/log/top APK berbaris rapi.
+221. Aksesibilitas dan sentuhan: `focus-visible` jelas, target sentuh minimal ±42px, utilitas `sr-only` yang benar, transisi hover/fokus halus, scrollbar ramping mengikuti tema, dan `prefers-reduced-motion` mematikan animasi.
+222. Migrasi aksen tersimpan: warna aksen hijau lama dari pengaturan admin/localStorage otomatis dipetakan ke indigo-violet saat situs dimuat dan saat form Pengaturan dibuka, supaya tampilan tidak kembali ke palet lama; warna pilihan admin selain palet lama tetap dihormati.
+223. Audit responsif HP 360px lanjutan: toolbar filter berkelompok (label + select tidak terpisah saat membungkus), cari/urut admin dan kelompok tombol admin membungkus rapi, checkbox form sebaris membungkus, input 16px di HP (tanpa zoom otomatis), pengumuman kosong tidak menyisakan bar kosong, dan tidak ada elemen keluar layar (grid `minmax(min(…,100%),1fr)`, `min-width:0`, `overflow-wrap:anywhere`).
+224. Status aktif visual + `aria-pressed` pada toggle Grid/List dan tombol Favorit di header, mengikuti pilihan tampilan/filter yang sedang aktif.

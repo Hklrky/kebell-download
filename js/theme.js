@@ -35,7 +35,7 @@
       btn.title = nextLabel;
     });
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#020617' : '#22c55e');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#6366f1');
   }
   function applyTheme(theme, save) {
     var next = theme === 'dark' ? 'dark' : 'light';

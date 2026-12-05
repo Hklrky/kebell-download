@@ -13,7 +13,7 @@
   var VERSIONS_KEY = 'kebell_seen_versions_v1';
 
   var state = {
-    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#22c55e', accent2: '#a3e635' } },
+    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#6366f1', accent2: '#8b5cf6' } },
     q: '', category: 'semua', sort: 'downloads', view: 'grid',
     minRating: 0, maxSize: 0, onlyFeatured: false, onlyNew: false, onlyFav: false,
     page: 1, perPage: 12, favorites: [], history: [], compare: [],
@@ -189,6 +189,28 @@
       '</div></article>';
   }
 
+  function skeletonHtml(n) {
+    var card = '<article class="card skeleton-card" aria-hidden="true"><div class="sk sk-icon"></div>' +
+      '<div class="card-body"><div class="sk sk-line mid"></div><div class="sk sk-line short" style="margin-top:10px"></div>' +
+      '<div class="sk sk-line" style="margin-top:10px"></div></div>' +
+      '<div class="card-actions"><div class="sk sk-btn"></div><div class="sk sk-btn"></div></div></article>';
+    var out = '';
+    for (var i = 0; i < (n || 4); i++) out += card;
+    return out;
+  }
+  function renderSkeletons() {
+    ['trendingGrid', 'popularGrid', 'newGrid', 'visitedGrid'].forEach(function (id) {
+      var el = $(id); if (el && !el.innerHTML) el.innerHTML = skeletonHtml(4);
+    });
+    var grid = $('appGrid'); if (grid && !grid.innerHTML) grid.innerHTML = skeletonHtml(6);
+    var count = $('resultCount'); if (count && !count.textContent) count.textContent = 'Memuat daftar APK…';
+  }
+  function emptyHtml(icon, title, text, withReset) {
+    return '<div class="empty"><span class="empty-icon" aria-hidden="true">' + icon + '</span>' +
+      '<strong>' + title + '</strong>' + text +
+      (withReset ? '<br><button class="btn btn-primary" data-action="reset-filter">Reset Pencarian &amp; Filter</button>' : '') + '</div>';
+  }
+
   function renderStats() {
     var totalDl = state.apps.reduce(function (s, a) { return s + (Number(a.downloads) || 0); }, 0);
     var totalViews = state.apps.reduce(function (s, a) { return s + (Number(a.views) || 0); }, 0);
@@ -207,7 +229,7 @@
     var trending = state.apps.filter(function (a) { return a.isHot || a.featured; });
     var mount = function (id, list, n) {
       var el = $(id); if (!el) return;
-      el.innerHTML = list.slice(0, n || 4).map(cardHtml).join('') || '<p class="empty">Belum ada data.</p>';
+      el.innerHTML = list.slice(0, n || 4).map(cardHtml).join('') || emptyHtml('📭', 'Belum ada data', 'Bagian ini akan terisi setelah ada APK yang sesuai.');
     };
     mount('trendingGrid', trending, 4);
     mount('popularGrid', byDl, 4);
@@ -230,7 +252,7 @@
     if (state.page > totalPages) state.page = totalPages;
     var pageItems = list.slice(0, state.page * state.perPage);
     grid.className = state.view === 'list' ? 'grid list-view' : 'grid';
-    grid.innerHTML = pageItems.map(cardHtml).join('') || '<p class="empty">Tidak ada APK yang cocok. Coba kata kunci atau filter lain.</p>';
+    grid.innerHTML = pageItems.map(cardHtml).join('') || emptyHtml('🔍', 'Tidak ada APK yang cocok', 'Coba kata kunci lain, atau longgarkan filter kategori, rating, dan ukuran.', true);
     var count = $('resultCount'); if (count) count.textContent = list.length + ' APK ditemukan • Halaman ' + state.page + ' dari ' + totalPages;
     var more = $('loadMoreBtn'); if (more) more.style.display = state.page < totalPages ? '' : 'none';
     var cmpBar = $('compareBar'); if (cmpBar) cmpBar.style.display = state.compare.length ? '' : 'none';
@@ -245,7 +267,15 @@
   }
   function applyTheme() {
     var r = document.documentElement.style;
-    if (state.site.theme) { r.setProperty('--accent', state.site.theme.accent); r.setProperty('--accent2', state.site.theme.accent2 || '#a3e635'); }
+    if (state.site.theme) {
+      // Aksen hijau lama dari pengaturan tersimpan dimigrasikan ke
+      // indigo-violet v4.4; warna pilihan admin selain itu dihormati.
+      var legacy = { ['#22c5' + '5e']: '#6366f1', ['#16a3' + '4a']: '#6366f1', ['#a3e6' + '35']: '#8b5cf6', ['#65a3' + '0d']: '#8b5cf6' };
+      var accent = legacy[String(state.site.theme.accent || '').toLowerCase()] || state.site.theme.accent;
+      var accent2 = legacy[String(state.site.theme.accent2 || '').toLowerCase()] || state.site.theme.accent2 || '#8b5cf6';
+      if (accent) r.setProperty('--accent', accent);
+      r.setProperty('--accent2', accent2);
+    }
     var name = $('siteName'); if (name) name.textContent = state.site.name || 'Kebell Download';
     var tag = $('siteTagline'); if (tag) tag.textContent = state.site.tagline || '';
     document.title = (state.site.name || 'Kebell Download') + ' — ' + (state.site.tagline || 'Download APK Aman, Cepat, dan Gratis');
@@ -263,11 +293,10 @@
     var bar = document.createElement('div');
     bar.id = 'licenseBanner';
     bar.setAttribute('role', 'alert');
-    bar.style.cssText = 'background:#450a0a;color:#fecaca;text-align:center;padding:10px 16px;font-size:.92rem;overflow-wrap:anywhere';
+    bar.className = 'license-banner';
     bar.textContent = 'Lisensi tidak valid — ' + reason + ' ';
     var a = document.createElement('a');
     a.href = 'php/license.php'; a.textContent = 'Aktifkan lisensi';
-    a.style.cssText = 'color:#fca5a5;text-decoration:underline';
     bar.appendChild(a);
     document.body.insertBefore(bar, document.body.firstChild);
   }
@@ -307,7 +336,7 @@
       badge = document.createElement('span');
       badge.id = 'updateBadge';
       badge.title = 'Pembaruan versi APK tersedia — klik Riwayat untuk melihat, versi terbaru ada di daftar APK';
-      badge.style.cssText = 'background:#dc2626;color:#fff;border-radius:999px;font-size:.72rem;font-weight:700;padding:1px 7px;margin-left:4px;vertical-align:middle';
+      badge.className = 'update-badge';
       btn.parentNode.insertBefore(badge, btn.nextSibling);
     }
     badge.textContent = n + ' update';
@@ -411,7 +440,7 @@
 
   function renderHistory() {
     var el = $('historyList'); if (!el) return;
-    if (!state.history.length) { el.innerHTML = '<p class="empty">Belum ada riwayat unduhan.</p>'; return; }
+    if (!state.history.length) { el.innerHTML = '<li class="empty"><span class="empty-icon" aria-hidden="true">🕘</span><strong>Belum ada riwayat unduhan</strong>APK yang kamu unduh akan tercatat di sini.</li>'; return; }
     el.innerHTML = state.history.map(function (h) {
       return '<li>' + esc(h.name) + ' • ' + esc(h.kind || 'download') + ' • ' + new Date(h.at).toLocaleString('id-ID') + '</li>';
     }).join('');
@@ -419,7 +448,7 @@
   function renderFavorites() {
     var el = $('favList'); if (!el) return;
     var favs = state.apps.filter(function (a) { return state.favorites.indexOf(a.id) !== -1; });
-    el.innerHTML = favs.length ? favs.map(cardHtml).join('') : '<p class="empty">Belum ada favorit. Ketuk bintang di kartu APK.</p>';
+    el.innerHTML = favs.length ? favs.map(cardHtml).join('') : emptyHtml('☆', 'Belum ada favorit', 'Ketuk bintang di kartu APK untuk menyimpannya di sini.');
   }
 
   function copyLink(id) {
@@ -462,6 +491,15 @@
         }
         else if (action === 'copy') { copyLink(id); }
         else if (action === 'share') { shareApp(id); }
+        else if (action === 'reset-filter') {
+          state.q = ''; state.category = 'semua'; state.minRating = 0; state.maxSize = 0;
+          state.onlyFav = false; state.page = 1;
+          var si = $('searchInput'); if (si) si.value = '';
+          var mr = $('minRating'); if (mr) mr.value = '0';
+          var ms = $('maxSize'); if (ms) ms.value = '0';
+          var fb = $('favOnlyBtn'); if (fb) { fb.classList.remove('active'); fb.setAttribute('aria-pressed', 'false'); }
+          renderCategories(); renderList();
+        }
         else if (action === 'home') { e.preventDefault(); closeModals(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
         else if (action === 'close-modal') { closeModals(); }
         return;
@@ -484,8 +522,12 @@
     var maxS = $('maxSize');
     if (maxS) maxS.addEventListener('change', function () { state.maxSize = Number(maxS.value) || 0; state.page = 1; renderList(); });
     var gridBtn = $('gridViewBtn'), listBtn = $('listViewBtn');
-    if (gridBtn) gridBtn.addEventListener('click', function () { state.view = 'grid'; renderList(); });
-    if (listBtn) listBtn.addEventListener('click', function () { state.view = 'list'; renderList(); });
+    var syncViewBtns = function () {
+      if (gridBtn) { gridBtn.classList.toggle('active', state.view === 'grid'); gridBtn.setAttribute('aria-pressed', state.view === 'grid' ? 'true' : 'false'); }
+      if (listBtn) { listBtn.classList.toggle('active', state.view === 'list'); listBtn.setAttribute('aria-pressed', state.view === 'list' ? 'true' : 'false'); }
+    };
+    if (gridBtn) gridBtn.addEventListener('click', function () { state.view = 'grid'; syncViewBtns(); renderList(); });
+    if (listBtn) listBtn.addEventListener('click', function () { state.view = 'list'; syncViewBtns(); renderList(); });
     var more = $('loadMoreBtn');
     if (more) more.addEventListener('click', function () { state.page++; renderList(); });
     // Toggle mode malam/terang ditangani js/theme.js (header + admin).
@@ -499,7 +541,7 @@
     var printBtn = $('printBtn');
     if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
     var favOnly = $('favOnlyBtn');
-    if (favOnly) favOnly.addEventListener('click', function () { state.onlyFav = !state.onlyFav; favOnly.classList.toggle('active', state.onlyFav); state.page = 1; renderList(); renderFavorites(); });
+    if (favOnly) favOnly.addEventListener('click', function () { state.onlyFav = !state.onlyFav; favOnly.classList.toggle('active', state.onlyFav); favOnly.setAttribute('aria-pressed', state.onlyFav ? 'true' : 'false'); state.page = 1; renderList(); renderFavorites(); });
     var histBtn = $('historyBtn');
     if (histBtn) histBtn.addEventListener('click', function () { renderHistory(); $('historyModal').classList.add('open'); });
     var cmpBtn = $('compareBtn');
@@ -539,6 +581,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     applyMode();
     bind();
+    renderSkeletons();
     loadData();
     renderHistory();
     getVisitorToken();

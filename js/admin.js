@@ -154,13 +154,13 @@
       var max = Math.max.apply(null, days.map(function (d) { return Math.max(d.downloads, d.views); }).concat([1]));
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
-      ctx.fillText('Pengunjung harian — 7 hari terakhir (hijau: unduhan, biru: dilihat)', 10, 14);
+      ctx.fillText('7 hari terakhir — indigo: unduhan, violet: dilihat', 10, 14);
       days.forEach(function (d, i) {
         var x = 20 + i * 46;
         var hDl = Math.max(d.downloads ? 4 : 0, (d.downloads / max) * 100);
         var hVw = Math.max(d.views ? 4 : 0, (d.views / max) * 100);
-        ctx.fillStyle = '#22c55e'; ctx.fillRect(x, 140 - hDl, 16, hDl);
-        ctx.fillStyle = '#38bdf8'; ctx.fillRect(x + 20, 140 - hVw, 16, hVw);
+        ctx.fillStyle = '#6366f1'; ctx.fillRect(x, 140 - hDl, 16, hDl);
+        ctx.fillStyle = '#a78bfa'; ctx.fillRect(x + 20, 140 - hVw, 16, hVw);
         ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
         ctx.fillText(String(d.date).slice(5), x, 155);
       });
@@ -213,13 +213,13 @@
     var top = apps.slice().sort(function (a, b) { return b.downloads - a.downloads; }).slice(0, 6);
     var max = Math.max.apply(null, top.map(function (a) { return Number(a.downloads) || 0; }).concat([1]));
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = '#6366f1';
     top.forEach(function (a, i) {
       var h = Math.max(4, (Number(a.downloads) / max) * 120);
       ctx.fillRect(20 + i * 52, 140 - h, 36, h);
       ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
       ctx.fillText(String(a.name).slice(0, 8), 20 + i * 52, 155);
-      ctx.fillStyle = '#22c55e';
+      ctx.fillStyle = '#6366f1';
     });
     ctx.fillStyle = '#94a3b8'; ctx.font = '11px sans-serif';
     ctx.fillText('Top 6 APK berdasarkan unduhan', 10, 14);
@@ -288,6 +288,10 @@
     var s = $('setSiteName'); if (s) s.value = (d.site && d.site.name) || 'Kebell Download';
     var t = $('setTagline'); if (t) t.value = (d.site && d.site.tagline) || '';
     var b = $('setBanner'); if (b) b.value = (d.site && d.site.announcement) || '';
+    var legacyAccent = { ['#22c5' + '5e']: '#6366f1', ['#16a3' + '4a']: '#6366f1', ['#a3e6' + '35']: '#8b5cf6', ['#65a3' + '0d']: '#8b5cf6' };
+    var theme = (d.site && d.site.theme) || {};
+    var ac = $('setAccent'); if (ac) ac.value = legacyAccent[String(theme.accent || '').toLowerCase()] || theme.accent || '#6366f1';
+    var ac2 = $('setAccent2'); if (ac2) ac2.value = legacyAccent[String(theme.accent2 || '').toLowerCase()] || theme.accent2 || '#8b5cf6';
   }
 
   function sqlEscape(v) {
@@ -362,7 +366,7 @@
       ratingCount: existing ? existing.ratingCount : 0,
       downloads: existing ? existing.downloads : 0, views: existing ? existing.views : 0,
       description: S.cleanText(input.description, 2000), icon: S.cleanText($('appIcon').value, 20) || '📦',
-      gradient: existing ? existing.gradient : 'linear-gradient(135deg,#059669,#22c55e)',
+      gradient: existing ? existing.gradient : 'linear-gradient(135deg,#6366f1,#8b5cf6)',
       tags: $('appTags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
       minAndroid: existing ? existing.minAndroid : 'Android 7.0+',
       featured: $('appFeatured').checked, isNew: $('appNew').checked, isHot: $('appHot').checked,
@@ -530,7 +534,7 @@
       d.site.tagline = S.cleanText($('setTagline').value, 200);
       d.site.announcement = S.cleanText($('setBanner').value, 500);
       var accent = $('setAccent').value, accent2 = $('setAccent2').value;
-      if (/^#[0-9a-fA-F]{6}$/.test(accent)) d.site.theme = { accent: accent, accent2: /^#[0-9a-fA-F]{6}$/.test(accent2) ? accent2 : '#a3e635' };
+      if (/^#[0-9a-fA-F]{6}$/.test(accent)) d.site.theme = { accent: accent, accent2: /^#[0-9a-fA-F]{6}$/.test(accent2) ? accent2 : '#8b5cf6' };
       setData(d);
       try { localStorage.setItem('kebell_settings_v1', JSON.stringify(d.site)); } catch (err) {}
       logActivity('pengaturan', 'Nama, tagline, tema, banner diubah');

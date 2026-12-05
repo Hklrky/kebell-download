@@ -1,5 +1,34 @@
 # Perbaikan Kebell Download
 
+## v4.4
+
+### Redesign total tampilan installer
+
+Tampilan installer lama (tema gelap dengan aksen hijau terang) diganti
+total menjadi tema terang bersih: latar slate sangat muda, kartu putih
+rounded besar dengan bayangan lembut, aksen gradasi indigo–violet untuk
+tombol utama dan progress, teks slate gelap, status sukses/error/
+peringatan memakai hijau/merah/amber lembut. Header kini memakai logo
+mark kotak rounded + nama produk + versi, langkah wizard menjadi
+stepper modern (titik bernomor + garis penghubung + label, langkah
+selesai bercentang), tabel syarat memakai badge status pill (OK/Gagal)
+di dalam wadah scroll horizontal, pilihan radio/checkbox menjadi kartu
+pilihan, dan semua tombol full-width di layar HP tanpa overflow
+(360px). Halaman terkunci dan halaman selesai didesain ulang seirama;
+tombol Buka Website / Buka Admin tetap ada.
+
+Hanya HTML/CSS/teks tampilan di `install/index.php` yang berubah.
+Logika backend tidak berubah sama sekali: langkah wizard, nama field,
+id/handler JavaScript, endpoint AJAX tes DB, import SQL, pembuatan
+admin `password_hash`, penulisan `php/config.php`, `install.lock` +
+`php/installed.lock`, OPcache invalidate, halaman terkunci, dan
+verifikasi lisensi KD berperilaku persis seperti v4.3. Bahasa desain
+yang sama dipakai installer the-lisensi v1.2.5.
+
+Upload v4.4: timpa `install/index.php` saja untuk tampilan baru —
+JANGAN menimpa `php/config.php` hasil installer, `install.lock`, atau
+`php/installed.lock`.
+
 ## v4.3
 
 ### 1. Lisensi ber-ID KD, bukan KB1
