@@ -323,80 +323,102 @@ function kb_header(string $title, int $step): void
         . '<title>' . kb_esc($title) . ' — Installer Kebell Download</title>'
         . '<meta name="robots" content="noindex, nofollow">'
         . '<style>'
-        . ':root{--bg:#f1f5f9;--surface:#ffffff;--text:#0f172a;--muted:#475569;--faint:#94a3b8;--border:#e2e8f0;--indigo:#6366f1;--violet:#8b5cf6;--indigo-dark:#4f46e5;--ok:#16a34a;--ok-bg:#f0fdf4;--ok-border:#bbf7d0;--danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#fecaca;--warn:#d97706;--warn-bg:#fffbeb;--warn-border:#fde68a;--radius:22px}'
+        . ':root{--bg:#f6f7fc;--surface:#ffffff;--text:#0f172a;--muted:#526078;--faint:#8b96ad;--border:#e4e7f2;--border-strong:#cbd2e4;--indigo:#6366f1;--violet:#8b5cf6;--indigo-dark:#4f46e5;--indigo-soft:#eef0ff;--ok:#15803d;--ok-bg:#f0fdf4;--ok-border:#bbe7c8;--danger:#dc2626;--danger-bg:#fef2f2;--danger-border:#f6c9c9;--warn:#b45309;--warn-bg:#fffbeb;--warn-border:#f3ddae;--radius:26px;--shadow:0 1px 2px rgba(15,23,42,.04),0 4px 12px rgba(15,23,42,.05),0 24px 48px -16px rgba(79,70,229,.14)}'
         . '*{box-sizing:border-box;max-width:100%}html,body{max-width:100%;overflow-x:hidden}'
-        . 'body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#f8fafc 0%,#eef2ff 55%,#f1f5f9 100%);color:var(--text);line-height:1.55;min-height:100vh;-webkit-text-size-adjust:100%}'
-        . 'img,canvas,svg{max-width:100%;height:auto}'
-        . '.wrap{width:100%;max-width:680px;margin:0 auto;padding:32px 16px 56px}'
-        . '.brand{display:flex;align-items:center;gap:14px;min-width:0}'
-        . '.mark{flex:0 0 auto;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800;letter-spacing:-.02em;box-shadow:0 8px 20px rgba(99,102,241,.35)}'
-        . '.brand-text{min-width:0}.brand-name{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}.brand-sub{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}'
-        . '.steps{display:flex;align-items:flex-start;margin:28px 0 14px;position:relative}'
-        . '.steps::before{content:"";position:absolute;top:15px;left:24px;right:24px;height:2px;background:var(--border);border-radius:2px}'
-        . '.step{flex:1 1 0;min-width:0;position:relative;text-align:center;padding:0 2px}'
-        . '.step-dot{width:30px;height:30px;margin:0 auto;border-radius:50%;background:var(--surface);border:2px solid var(--border);color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:.82rem;font-weight:700;position:relative;z-index:1}'
-        . '.step-label{display:block;margin-top:6px;font-size:.72rem;color:var(--faint);overflow-wrap:anywhere;line-height:1.25}'
-        . '.step.on .step-dot{background:linear-gradient(135deg,var(--indigo),var(--violet));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(99,102,241,.4)}'
+        . 'body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(720px 420px at 12% -6%,rgba(99,102,241,.16),transparent 62%),radial-gradient(680px 440px at 96% 2%,rgba(139,92,246,.14),transparent 60%),radial-gradient(560px 380px at 50% 108%,rgba(56,189,248,.10),transparent 62%),linear-gradient(180deg,#fbfcff 0%,var(--bg) 46%,#eef1f9 100%);background-attachment:fixed;color:var(--text);line-height:1.55;min-height:100vh;-webkit-text-size-adjust:100%}'
+        . 'body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(99,102,241,.16) 1.1px,transparent 1.1px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 340px);mask-image:linear-gradient(180deg,#000 0%,transparent 340px)}'
+        . 'img,canvas,svg{max-width:100%}'
+        . '.wrap{position:relative;width:100%;max-width:720px;margin:0 auto;padding:40px 18px 60px}'
+        . '.brand{display:flex;align-items:center;gap:15px;min-width:0}'
+        . '.mark{flex:0 0 auto;width:54px;height:54px;border-radius:17px;background:linear-gradient(140deg,var(--indigo),var(--violet));color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px -8px rgba(99,102,241,.55),inset 0 1px 0 rgba(255,255,255,.35)}'
+        . '.mark svg{width:27px;height:27px}'
+        . '.brand-text{min-width:0}.brand-name{font-size:1.42rem;font-weight:800;letter-spacing:-.025em;line-height:1.15;overflow-wrap:anywhere}'
+        . '.brand-sub{color:var(--muted);font-size:.9rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}'
+        . '.version-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--indigo-soft);color:var(--indigo-dark);font-size:.76rem;font-weight:700;letter-spacing:.02em;border:1px solid #dfe2ff}'
+        . '.steps{display:flex;align-items:flex-start;margin:34px 0 8px;position:relative}'
+        . '.steps::before{content:"";position:absolute;top:16px;left:26px;right:26px;height:3px;background:#e0e4f2;border-radius:99px}'
+        . '.steps::after{content:"";position:absolute;top:16px;left:26px;width:calc((100% - 52px)*var(--fill,0));height:3px;background:linear-gradient(90deg,var(--indigo),var(--violet));border-radius:99px;transition:width .6s ease}'
+        . '.step{flex:1 1 0;min-width:0;position:relative;text-align:center;padding:0 2px;z-index:1}'
+        . '.step-dot{width:34px;height:34px;margin:0 auto;border-radius:50%;background:var(--surface);border:2px solid var(--border-strong);color:var(--faint);display:flex;align-items:center;justify-content:center;font-size:.86rem;font-weight:700;transition:transform .25s ease,box-shadow .25s ease}'
+        . '.step-dot svg{width:16px;height:16px}'
+        . '.step-label{display:block;margin-top:7px;font-size:.72rem;color:var(--faint);overflow-wrap:anywhere;line-height:1.25}'
+        . '.step.on .step-dot{background:linear-gradient(140deg,var(--indigo),var(--violet));border-color:transparent;color:#fff;transform:scale(1.12);box-shadow:0 8px 20px -6px rgba(99,102,241,.65),0 0 0 5px rgba(99,102,241,.14)}'
         . '.step.on .step-label{color:var(--indigo-dark);font-weight:700}'
-        . '.step.done .step-dot{background:#eef2ff;border-color:var(--indigo);color:var(--indigo-dark)}'
-        . '.step.done .step-label{color:var(--muted)}'
-        . '.progress{height:6px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin:0 0 20px}'
-        . '.progress>div{height:100%;background:linear-gradient(90deg,var(--indigo),var(--violet));border-radius:999px;transition:width .3s}'
-        . '.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:16px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 12px 32px rgba(15,23,42,.08);overflow-wrap:anywhere}'
-        . 'h1{font-size:1.5rem;margin:0 0 6px;letter-spacing:-.02em;line-height:1.25}h2{font-size:1.08rem;margin:20px 0 8px;letter-spacing:-.01em}p{margin:10px 0}'
-        . 'label{display:block;font-weight:600;font-size:.9rem;color:var(--text);margin:16px 0 6px}'
-        . 'input,select,textarea{width:100%;min-width:0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--text);font:inherit;font-size:1rem;transition:border-color .15s,box-shadow .15s}'
+        . '.step.done .step-dot{background:var(--indigo);border-color:var(--indigo);color:#fff}'
+        . '.step.done .step-label{color:var(--muted);font-weight:600}'
+        . '.step-caption{text-align:center;color:var(--faint);font-size:.84rem;font-weight:600;letter-spacing:.02em;margin:6px 0 18px}'
+        . '.progress{height:6px;background:#e4e7f2;border-radius:999px;overflow:hidden;margin:0 0 18px}'
+        . '.progress>div{height:100%;background:linear-gradient(90deg,var(--indigo),var(--violet));border-radius:999px;transition:width .6s ease}'
+        . '.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:34px;margin-bottom:16px;box-shadow:var(--shadow);overflow-wrap:anywhere;animation:card-in .45s ease both}'
+        . '.card::before{content:"";position:absolute;top:0;left:34px;right:34px;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,var(--indigo),var(--violet));opacity:.85}'
+        . '@keyframes card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}'
+        . 'h1{font-size:1.62rem;margin:0 0 6px;letter-spacing:-.03em;line-height:1.2}h2{font-size:1.08rem;margin:24px 0 8px;letter-spacing:-.015em}p{margin:10px 0}'
+        . 'label{display:block;font-weight:650;font-size:.9rem;color:var(--text);margin:18px 0 7px}'
+        . 'input,select,textarea{width:100%;min-width:0;min-height:50px;padding:12px 15px;border:1.5px solid var(--border-strong);border-radius:14px;background:#fbfcfe;color:var(--text);font:inherit;font-size:16px;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}'
         . 'input::placeholder{color:var(--faint)}'
-        . 'input:focus,select:focus,textarea:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 3px rgba(99,102,241,.22)}'
-        . 'input[type=checkbox],input[type=radio]{width:18px;height:18px;flex:0 0 auto;accent-color:var(--indigo);margin:2px 0 0}'
-        . 'input[type=file]{padding:10px 12px;background:#f8fafc}'
-        . '.choice{display:flex;gap:10px;align-items:flex-start;font-weight:400;border:1px solid var(--border);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;background:#fff;overflow-wrap:anywhere}'
-        . '.choice:hover{border-color:#c7d2fe;background:#fbfbff}'
-        . '.choice strong{font-weight:700}'
-        . '.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 4px}'
-        . '.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere;border:1px solid transparent;background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;padding:13px 26px;border-radius:999px;font-weight:700;cursor:pointer;font:inherit;text-decoration:none;box-shadow:0 6px 18px rgba(99,102,241,.32);transition:transform .12s,box-shadow .12s}'
-        . '.btn:hover{box-shadow:0 8px 22px rgba(99,102,241,.4)}'
-        . '.btn:active{transform:translateY(1px)}'
-        . '.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}'
-        . '.btn-ghost{background:#fff;border-color:#cbd5e1;color:var(--text);box-shadow:none;font-weight:600}'
-        . '.btn-ghost:hover{border-color:var(--indigo);color:var(--indigo-dark);box-shadow:none}'
-        . '.err{background:var(--danger-bg);border:1px solid var(--danger-border);color:#991b1b;padding:13px 16px;border-radius:14px;margin:12px 0;overflow-wrap:anywhere}'
-        . '.ok{background:var(--ok-bg);border:1px solid var(--ok-border);color:#166534;padding:13px 16px;border-radius:14px;margin:12px 0;overflow-wrap:anywhere}'
-        . '.warn-box{background:var(--warn-bg);border:1px solid var(--warn-border);color:#92400e;padding:13px 16px;border-radius:14px;margin:12px 0;overflow-wrap:anywhere}'
-        . '.muted{color:var(--muted);font-size:.93rem}'
-        . '.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:14px;margin:12px 0}'
-        . 'table{width:100%;border-collapse:collapse;font-size:.9rem}'
-        . 'th{background:#f8fafc;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}'
-        . 'td,th{border-bottom:1px solid var(--border);padding:10px 12px;text-align:left;overflow-wrap:anywhere;vertical-align:top}'
+        . 'input:hover,select:hover,textarea:hover{border-color:#aeb8d4}'
+        . 'input:focus,select:focus,textarea:focus{outline:none;background:#fff;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(99,102,241,.18)}'
+        . 'input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;flex:0 0 auto;accent-color:var(--indigo);margin:2px 0 0;cursor:pointer}'
+        . 'input[type=file]{padding:12px 14px;background:#f8f9fd;cursor:pointer}'
+        . '.choice{display:flex;gap:12px;align-items:flex-start;min-height:58px;font-weight:400;border:1.5px solid var(--border);border-radius:17px;padding:16px;margin:11px 0;cursor:pointer;background:#fff;overflow-wrap:anywhere;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease}'
+        . '.choice:hover{border-color:#c3c9f5;background:#fbfbff}'
+        . '.choice:active{transform:scale(.995)}'
+        . '.choice:has(input:checked){border-color:var(--indigo);background:var(--indigo-soft);box-shadow:0 0 0 3px rgba(99,102,241,.14)}'
+        . '.choice:has(input:focus-visible){box-shadow:0 0 0 4px rgba(99,102,241,.25)}'
+        . '.choice strong{font-weight:750}'
+        . '.actions{display:flex;flex-wrap:wrap;gap:11px;align-items:center;margin:24px 0 4px}'
+        . '.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere;border:1px solid transparent;background:linear-gradient(135deg,var(--indigo),var(--violet));color:#fff;padding:14px 30px;border-radius:999px;font-weight:750;font-size:1rem;cursor:pointer;font-family:inherit;text-decoration:none;box-shadow:0 12px 26px -10px rgba(99,102,241,.6),inset 0 1px 0 rgba(255,255,255,.3);transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}'
+        . '.btn:hover{transform:translateY(-1px);filter:brightness(1.05);box-shadow:0 16px 30px -10px rgba(99,102,241,.65),inset 0 1px 0 rgba(255,255,255,.3)}'
+        . '.btn:active{transform:translateY(0) scale(.98)}'
+        . '.btn:disabled{opacity:.42;box-shadow:none;cursor:not-allowed;transform:none;filter:none}'
+        . '.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid rgba(99,102,241,.45);outline-offset:3px}'
+        . '.btn-icon{width:18px;height:18px;flex:0 0 auto}'
+        . '.btn-ghost{background:#fff;border-color:var(--border-strong);color:var(--text);box-shadow:none;font-weight:650}'
+        . '.btn-ghost:hover{border-color:var(--indigo);color:var(--indigo-dark);filter:none;box-shadow:0 8px 20px -12px rgba(99,102,241,.45)}'
+        . '.err,.ok,.warn-box{display:flex;gap:11px;align-items:flex-start;padding:15px 17px;border-radius:17px;margin:12px 0;overflow-wrap:anywhere;animation:card-in .35s ease both}'
+        . '.err{background:var(--danger-bg);border:1px solid var(--danger-border);color:#991b1b}'
+        . '.ok{background:var(--ok-bg);border:1px solid var(--ok-border);color:#166534}'
+        . '.warn-box{background:var(--warn-bg);border:1px solid var(--warn-border);color:#92400e}'
+        . '.alert-icon{width:21px;height:21px;flex:0 0 auto;margin-top:1px}'
+        . '.muted{color:var(--muted);font-size:.94rem}'
+        . '.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:17px;margin:14px 0}'
+        . 'table{width:100%;border-collapse:collapse;font-size:.92rem}'
+        . 'th{background:#f7f8fd;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.05em}'
+        . 'td,th{border-bottom:1px solid var(--border);padding:12px 14px;text-align:left;overflow-wrap:anywhere;vertical-align:top}'
         . 'tr:last-child td{border-bottom:0}'
-        . '.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}'
+        . '.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;font-size:.79rem;font-weight:750;white-space:nowrap}'
+        . '.badge svg{width:12px;height:12px}'
         . '.badge.pass{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-border)}'
         . '.badge.fail{background:var(--danger-bg);color:var(--danger);border:1px solid var(--danger-border)}'
         . '.badge.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}'
         . '.pass{color:var(--ok);font-weight:700}.fail{color:var(--danger);font-weight:700}.warn{color:var(--warn);font-weight:700}'
-        . 'code{background:#eef2ff;color:var(--indigo-dark);padding:2px 7px;border-radius:7px;font-size:.88em;overflow-wrap:anywhere}'
-        . '.status-icon{width:56px;height:56px;border-radius:50%;background:#eef2ff;color:var(--indigo-dark);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;margin-bottom:14px}'
-        . '.status-icon.done{background:var(--ok-bg);color:var(--ok)}'
-        . '#testDbResult{font-size:.93rem;font-weight:600;overflow-wrap:anywhere}'
-        . '.foot{color:var(--faint);font-size:.88rem;text-align:center;margin-top:20px;overflow-wrap:anywhere}'
-        . '@media(max-width:560px){.wrap{padding:20px 12px 44px}.card{padding:20px 16px;border-radius:20px}.brand-name{font-size:1.2rem}.mark{width:42px;height:42px;border-radius:12px}.step-label{font-size:.62rem}.step-dot{width:26px;height:26px;font-size:.75rem}.steps::before{top:13px;left:18px;right:18px}.actions{flex-direction:column;align-items:stretch}.actions .btn,form .btn{width:100%}form .btn{margin-bottom:8px}.actions .btn{margin-bottom:0}h1{font-size:1.32rem}}'
+        . 'code{background:var(--indigo-soft);color:var(--indigo-dark);padding:2px 7px;border-radius:7px;font-size:.88em;overflow-wrap:anywhere}'
+        . '.status-icon{width:66px;height:66px;border-radius:22px;background:linear-gradient(140deg,#eef0ff,#f3efff);color:var(--indigo-dark);display:flex;align-items:center;justify-content:center;margin-bottom:18px;box-shadow:inset 0 0 0 1px #dfe2ff}'
+        . '.status-icon svg{width:31px;height:31px}'
+        . '.status-icon.done{background:linear-gradient(140deg,#dcfce7,#f0fdf4);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok-border)}'
+        . '#testDbResult{font-size:.93rem;font-weight:650;overflow-wrap:anywhere}'
+        . '#testDbResult:not(:empty){display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;background:#f7f8fd;border:1px solid var(--border)}'
+        . '.foot{color:var(--faint);font-size:.88rem;text-align:center;margin-top:22px;overflow-wrap:anywhere}'
+        . '@media(max-width:560px){.wrap{padding:24px 12px 46px}.card{padding:26px 18px;border-radius:22px}.card::before{left:22px;right:22px}.brand-name{font-size:1.24rem}.mark{width:47px;height:47px;border-radius:15px}.mark svg{width:24px;height:24px}.steps{margin-top:26px}.step-label{font-size:.6rem}.step-dot{width:29px;height:29px;font-size:.78rem}.step-dot svg{width:14px;height:14px}.steps::before,.steps::after{top:13.5px;left:20px;right:20px}.steps::after{right:auto;width:calc((100% - 40px)*var(--fill,0))}.actions{flex-direction:column;align-items:stretch}.actions .btn,form .btn{width:100%}form .btn{margin-bottom:8px}.actions .btn{margin-bottom:0}h1{font-size:1.38rem}td,th{padding:10px 11px}}'
+        . '@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.btn:hover,.step.on .step-dot{transform:none}}'
         . '</style></head><body><div class="wrap">'
-        . '<div class="brand"><div class="mark">K</div><div class="brand-text"><div class="brand-name">Kebell Download</div><div class="brand-sub">Installer &middot; v4.4</div></div></div>'
-        . '<div class="steps">';
+        . '<div class="brand"><div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><div class="brand-text"><div class="brand-name">Kebell Download</div><div class="brand-sub">Installer <span class="version-pill">v4.5</span></div></div></div>';
+    $pct = (int)(($step - 1) / max(1, count($steps) - 1) * 100);
+    echo '<div class="steps" style="--fill:' . ($pct / 100) . '">';
     foreach ($steps as $i => $label) {
         $n = $i + 1;
         $cls = $n === $step ? 'step on' : ($n < $step ? 'step done' : 'step');
-        $dot = $n < $step ? '✓' : (string)$n;
+        $dot = $n < $step ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' : (string)$n;
         echo '<div class="' . $cls . '"><div class="step-dot">' . $dot . '</div><span class="step-label">' . kb_esc($label) . '</span></div>';
     }
     echo '</div>';
-    $pct = (int)(($step - 1) / max(1, count($steps) - 1) * 100);
-    echo '<div class="progress"><div style="width:' . $pct . '%"></div></div>';
+    echo '<p class="step-caption">Langkah ' . $step . ' dari ' . count($steps) . ' &middot; ' . kb_esc($steps[$step - 1]) . '</p>';
+    echo '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' . $pct . '" aria-label="Kemajuan instalasi"><div style="width:' . $pct . '%"></div></div>';
 }
 
 function kb_footer(): void
 {
-    echo '<p class="foot">Selesai instalasi? Hapus folder <code>install/</code> di File Manager.</p></div></body></html>';
+    echo '<p class="foot">Selesai? Hapus folder <code>install/</code> di File Manager.</p></div></body></html>';
 }
 
 // Jika sudah terinstal: blokir semua langkah kecuali halaman "sudah terinstal".
@@ -407,8 +429,8 @@ $justFinished = !empty($_SESSION['kb_install']['done']);
 $isLockPost = ($_SERVER['REQUEST_METHOD'] === 'POST') && (($_POST['action'] ?? '') === 'lock');
 if ($installed && empty($_GET['locked']) && !$justFinished && !$isLockPost) {
     kb_header('Sudah Terinstal', 7);
-    echo '<div class="card"><div class="status-icon">&#10003;</div><h1>Sudah Terinstal</h1>'
-        . '<p>Installer sudah terkunci.</p>'
+    echo '<div class="card"><div class="status-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h1>Sudah Terinstal</h1>'
+        . '<p>Installer terkunci. Situs siap dipakai.</p>'
         . '<p class="muted">Instal ulang: hapus <code>install.lock</code> + <code>php/installed.lock</code> + <code>php/config.php</code> di File Manager, lalu buka lagi <code>/install/</code>.</p>'
         . '<p class="actions"><a class="btn" href="../?installed=1">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p></div>';
     kb_footer();
@@ -849,10 +871,10 @@ if ($step === 7 && empty($session['site']) && empty($session['done'])) {
 // ---------------------------------------------------------------- tampilkan langkah
 kb_header('Installer Kebell Download', $step);
 foreach ($errors as $e) {
-    echo '<div class="err">' . $e . '</div>';
+    echo '<div class="err" role="alert"><svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>' . $e . '</span></div>';
 }
 if ($notice !== '') {
-    echo '<div class="ok">' . kb_esc($notice) . '</div>';
+    echo '<div class="ok" role="status"><svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>' . kb_esc($notice) . '</span></div>';
 }
 $csrf = kb_csrf_token();
 $db = $session['db'] ?? ['host' => 'localhost', 'port' => 3306, 'name' => '', 'user' => '', 'pass' => ''];
@@ -868,20 +890,20 @@ if ($step === 1) {
         }
     }
     echo '<div class="card"><h1>Selamat Datang</h1>'
-        . '<p class="muted">Siapkan database MySQL dari cPanel dulu.</p>'
+        . '<p class="muted">Buat database MySQL di cPanel, lalu lanjut.</p>'
         . '<h2>Cek Server</h2><div class="table-wrap"><table><tr><th>Persyaratan</th><th>Status</th><th>Keterangan</th></tr>';
     foreach ($checks as $c) {
-        echo '<tr><td>' . kb_esc($c[0]) . '</td><td><span class="badge ' . ($c[1] ? 'pass' : 'fail') . '">' . ($c[1] ? 'OK' : 'Gagal') . '</span></td><td>' . kb_esc($c[2]) . '</td></tr>';
+        echo '<tr><td>' . kb_esc($c[0]) . '</td><td><span class="badge ' . ($c[1] ? 'pass' : 'fail') . '">' . ($c[1] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>OK' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Gagal') . '</span></td><td>' . kb_esc($c[2]) . '</td></tr>';
     }
     echo '</table></div>';
     if (!$allOk) {
-        echo '<div class="err">Ada syarat belum terpenuhi. Perbaiki di cPanel, lalu muat ulang.</div>';
+        echo '<div class="err" role="alert"><svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><span>Ada syarat belum terpenuhi. Perbaiki di cPanel, lalu muat ulang halaman ini.</span></div>';
     }
     echo '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="1">'
-        . '<button class="btn" type="submit" ' . ($allOk ? '' : 'disabled') . '>Lanjut →</button></form></div>';
+        . '<button class="btn" type="submit" ' . ($allOk ? '' : 'disabled') . '>Lanjut <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form></div>';
 } elseif ($step === 2) {
     echo '<div class="card"><h1>Koneksi Database</h1>'
-        . '<p class="muted">Isi data dari cPanel → MySQL Databases.</p>'
+        . '<p class="muted">Salin data dari cPanel, menu MySQL Databases.</p>'
         . '<form method="post" id="dbForm">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="2">'
         . '<label for="db_host">Host database</label><input id="db_host" name="db_host" value="' . kb_esc($db['host']) . '" required maxlength="255">'
@@ -890,7 +912,7 @@ if ($step === 1) {
         . '<label for="db_user">Username database</label><input id="db_user" name="db_user" value="' . kb_esc($db['user']) . '" required maxlength="100">'
         . '<label for="db_pass">Password database</label><input id="db_pass" name="db_pass" type="password" autocomplete="off">'
         . '<p><button class="btn btn-ghost" type="button" id="testDbBtn">Tes Koneksi</button> <span id="testDbResult" role="status"></span></p>'
-        . '<p class="actions"><button class="btn" type="submit">Simpan &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=1">← Kembali</a></p>'
+        . '<p class="actions"><button class="btn" type="submit">Simpan &amp; Lanjut <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button> <a class="btn btn-ghost" href="index.php?step=1"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></p>'
         . '</form></div>'
         . '<script>'
         . 'document.getElementById("testDbBtn").addEventListener("click", function () {'
@@ -912,19 +934,19 @@ if ($step === 1) {
     echo '<div class="card"><h1>Import Database</h1>'
         . '<p class="muted">Database <strong>' . kb_esc($db['name']) . '</strong> terhubung. Pilih cara import:</p>';
     if ($attempt) {
-        echo '<div class="ok">Import terakhir: ' . (int)$attempt['tables'] . ' tabel dibuat, ' . (int)$attempt['rows'] . ' baris disisipkan, ' . (int)$attempt['statements'] . ' pernyataan dijalankan.</div>';
+        echo '<div class="ok" role="status"><svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Import terakhir: ' . (int)$attempt['tables'] . ' tabel dibuat, ' . (int)$attempt['rows'] . ' baris disisipkan, ' . (int)$attempt['statements'] . ' pernyataan dijalankan.</span></div>';
     }
     echo '<form method="post" enctype="multipart/form-data">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="3">'
         . '<label class="choice"><input type="radio" name="import_mode" value="auto" checked><span><strong>Import otomatis</strong> — schema.sql + seed.sql (12 tabel, 12 APK).</span></label>'
         . '<label class="choice"><input type="radio" name="import_mode" value="upload"><span><strong>Upload .sql sendiri</strong> — maks 10 MB.</span></label>'
         . '<label for="sql_file">File .sql (hanya bila memilih upload)</label><input id="sql_file" name="sql_file" type="file" accept=".sql">'
-        . '<p class="actions"><button class="btn" type="submit">Jalankan Import →</button> <a class="btn btn-ghost" href="index.php?step=2">← Kembali</a></p>'
+        . '<p class="actions"><button class="btn" type="submit">Jalankan Import <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button> <a class="btn btn-ghost" href="index.php?step=2"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></p>'
         . '</form>'
         . '<p class="muted">Pernyataan berbahaya ditolak otomatis.</p></div>';
 } elseif ($step === 4) {
     echo '<div class="card"><h1>Buat Admin</h1>'
-        . '<p class="muted">Password disimpan dengan <code>password_hash()</code>.</p>'
+        . '<p class="muted">Akun ini dipakai masuk panel admin.</p>'
         . '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="4">'
         . '<label for="admin_user">Username admin</label><input id="admin_user" name="admin_user" value="' . kb_esc($admin['username']) . '" required maxlength="100">'
@@ -932,14 +954,14 @@ if ($step === 1) {
         . '<label for="admin_pass2">Ulangi password</label><input id="admin_pass2" name="admin_pass2" type="password" required minlength="8" autocomplete="new-password">'
         . '<label for="admin_email">Email admin</label><input id="admin_email" name="admin_email" type="email" value="' . kb_esc($admin['email']) . '" maxlength="200">'
         . '<label for="site_name">Nama situs</label><input id="site_name" name="site_name" value="' . kb_esc($site['site_name']) . '" required maxlength="100">'
-        . '<p class="actions"><button class="btn" type="submit">Buat Admin &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=3">← Kembali</a></p>'
+        . '<p class="actions"><button class="btn" type="submit">Buat Admin &amp; Lanjut <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button> <a class="btn btn-ghost" href="index.php?step=3"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></p>'
         . '</form></div>';
 } elseif ($step === 5) {
     $lic = $session['license'] ?? null;
     echo '<div class="card"><h1>Lisensi</h1>'
-        . '<p class="muted">Opsional. Tanpa lisensi valid, panel admin diblokir.</p>';
+        . '<p class="muted">Pilih trial atau tempel kunci resmi.</p>';
     if ($lic) {
-        echo '<div class="ok">Lisensi tersimpan: <code>' . kb_esc($lic['key']) . '</code> (' . kb_esc($lic['status']) . ($lic['expires_at'] ? ', berlaku sampai ' . kb_esc($lic['expires_at']) : '') . ').</div>';
+        echo '<div class="ok" role="status"><svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Lisensi tersimpan: <code>' . kb_esc($lic['key']) . '</code> (' . kb_esc($lic['status']) . ($lic['expires_at'] ? ', berlaku sampai ' . kb_esc($lic['expires_at']) : '') . ').</span></div>';
     }
     echo '<form method="post">'
         . '<input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="5">'
@@ -947,7 +969,7 @@ if ($step === 1) {
         . '<label class="choice"><input type="radio" name="license_mode" value="key"><span><strong>Punya kunci</strong> — tempel kunci resmi ber-ID KD (KD-XXXX-… / KD.…).</span></label>'
         . '<label for="license_key">Kunci lisensi (bila memilih "Saya punya kunci")</label><input id="license_key" name="license_key" maxlength="500" placeholder="KD-XXXX-XXXX-XXXX-XXXX">'
         . '<label for="license_server_url">Server lisensi</label><input id="license_server_url" name="license_server_url" type="url" maxlength="500" value="https://bridge.bayarkuy.web.id">'
-        . '<p class="actions"><button class="btn" type="submit">Simpan Lisensi &amp; Lanjut →</button> <a class="btn btn-ghost" href="index.php?step=4">← Kembali</a></p>'
+        . '<p class="actions"><button class="btn" type="submit">Simpan Lisensi &amp; Lanjut <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button> <a class="btn btn-ghost" href="index.php?step=4"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></p>'
         . '</form></div>';
 } elseif ($step === 6) {
     echo '<div class="card"><h1>Pengaturan Situs</h1>'
@@ -958,12 +980,12 @@ if ($step === 1) {
         . '<label for="site_url">URL situs</label><input id="site_url" name="site_url" type="url" value="' . kb_esc($site['site_url']) . '" maxlength="500" placeholder="https://…">'
         . '<label for="contact_email">Email kontak</label><input id="contact_email" name="contact_email" type="email" value="' . kb_esc($site['contact_email']) . '" maxlength="200">'
         . '<label class="choice"><input type="checkbox" name="allow_registration" value="1"' . ($site['allow_registration'] === '1' ? ' checked' : '') . '><span>Izinkan pendaftaran pengunjung</span></label>'
-        . '<p class="actions"><button class="btn" type="submit">Simpan Pengaturan →</button> <a class="btn btn-ghost" href="index.php?step=5">← Kembali</a></p>'
+        . '<p class="actions"><button class="btn" type="submit">Simpan Pengaturan <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button> <a class="btn btn-ghost" href="index.php?step=5"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></p>'
         . '</form></div>';
 } else {
     $done = !empty($_GET['done']) || !empty($session['done']);
     $report = $session['import']['report'] ?? ['tables' => 0, 'rows' => 0];
-    echo '<div class="card">' . ($done ? '<div class="status-icon done">&#10003;</div>' : '') . '<h1>' . ($done ? 'Selesai' : 'Siap Diselesaikan') . '</h1>';
+    echo '<div class="card">' . ($done ? '<div class="status-icon done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>' : '') . '<h1>' . ($done ? 'Selesai' : 'Siap Diselesaikan') . '</h1>';
     if (!$done) {
         echo '<p class="muted">Ringkasan:</p>'
             . '<div class="table-wrap"><table><tr><th>Item</th><th>Nilai</th></tr>'
@@ -972,11 +994,11 @@ if ($step === 1) {
             . '<tr><td>Admin</td><td>' . kb_esc($admin['username']) . '</td></tr>'
             . '<tr><td>Nama situs</td><td>' . kb_esc($site['site_name']) . '</td></tr>'
             . '<tr><td>Lisensi</td><td>' . kb_esc((string)(($session['license']['key'] ?? '') . ' (' . ($session['license']['status'] ?? '-') . ($session['license']['expires_at'] ? ', sampai ' . $session['license']['expires_at'] : '') . ')')) . '</td></tr></table></div>'
-            . '<p class="muted">Tombol di bawah menulis config, membuat install.lock, dan mengunci install/.</p>'
+            . '<p class="muted">Klik tombol di bawah untuk menulis config, membuat install.lock, dan mengunci installer.</p>'
             . '<form method="post"><input type="hidden" name="csrf" value="' . $csrf . '"><input type="hidden" name="step" value="7">'
-            . '<button class="btn" type="submit">Selesaikan &amp; Kunci Installer</button> <a class="btn btn-ghost" href="index.php?step=6">← Kembali</a></form>';
+            . '<button class="btn" type="submit">Selesaikan &amp; Kunci Installer</button> <a class="btn btn-ghost" href="index.php?step=6"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></form>';
     } else {
-        echo '<div class="ok">Instalasi berhasil. Installer terkunci.</div>'
+        echo '<div class="ok" role="status"><svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span>Instalasi berhasil. Installer terkunci.</span></div>'
             . '<p>Situs <strong>' . kb_esc($site['site_name']) . '</strong>, database <strong>' . kb_esc($db['name']) . '</strong>, admin <strong>' . kb_esc($admin['username']) . '</strong>.</p>'
             . '<p class="actions"><a class="btn" href="../?installed=1">Buka Website</a> <a class="btn btn-ghost" href="../#kebell-admin">Buka Admin</a></p>'
             . '<h2>Kunci Installer</h2>'

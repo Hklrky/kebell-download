@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T17:39:42Z",
+  "generated_at": "2026-12-05T17:58:52Z",
   "generator_note": "Hash SHA-256 file inti SETELAH encoding (bila di-encode) — manifest dari source polos akan mismatch terhadap file ter-encode. Signature diisi server lisensi saat aktivasi online; manifest tanpa signature hanya membuktikan file tidak berubah sejak manifest dibuat.",
   "files": {
     "php/license.php": "82917aa549ec4a6c08bd4ee984b53cc5cf74727e79d7b511df514c79dc27c5e4",
@@ -8,7 +8,7 @@
     "php/db.php": "5a62295d43aa5c15616ca1a3ae402f489cbe287378e402693ff504e1602eb792",
     "php/backup.php": "44a83a78e68840b64d5abac80bec29e8c36601515483e9ec586fb5b4c808cdac",
     "php/download.php": "51586d7baf5fd8b077bc7b0bb09198b59057b418035686e723ff30b337647cfa",
-    "install/index.php": "0234bc6d6dcf848e19fbd35b2558c393b4045842dc2333f136bbe4104ebc33f5"
+    "install/index.php": "b3bb632eb9d5fb753a0ea2b9597d4a941d419a6e072b640ccf3c9cedffbac1e7"
   },
   "signature": "",
   "algorithm": "HMAC-SHA256 atau Ed25519 atas JSON kanonis map files (diisi server lisensi)"
