@@ -137,12 +137,14 @@ if (time() - (int)($_SESSION['admin_login_at'] ?? 0) > 1800) {
 // Aksi lisensi: boleh jalan walau lisensi tidak valid, supaya admin
 // bisa melihat status dan memperbaiki lisensinya.
 if ($action === 'license_status') {
-    $c = kebell_license_check($pdo);
-    $tok = kebell_license_get_token($pdo);
+    $force = ($_GET['force'] ?? '') === '1';
+    $c = kebell_license_check($pdo, $force);
+    $tok = kebell_license_get_token($pdo, $force);
     $integ = kebell_license_check_integrity($pdo);
     kebell_json(['ok' => true, 'license' => [
         'valid' => $c['valid'], 'status' => $c['status'],
         'key' => kebell_license_mask($c['key']), 'expires_at' => $c['expires_at'], 'reason' => $c['reason'],
+        'domain' => (string)($c['domain'] ?? ''), 'product' => 'kebell-download',
         'token' => $tok ? ['valid' => true, 'source' => $tok['source'], 'expires_at' => $tok['expires_at']] : ['valid' => false, 'source' => '', 'expires_at' => null],
         'integrity' => ['status' => $integ['status'], 'checked' => $integ['checked'], 'reason' => $integ['reason']],
         'encoding' => kebell_license_encoding_status(),
@@ -313,10 +315,6 @@ if ($action === 'save_settings') {
         }
     } catch (PDOException $e) {
         kebell_json(['ok' => false, 'error' => kebell_admin_pdo_message($e)], 500);
-    }
-    if (isset($input['announcement'])) {
-        $pdo->prepare('INSERT INTO announcements (message, is_active) VALUES (:m, 1)')
-            ->execute([':m' => kebell_clean_text((string)$input['announcement'], 500)]);
     }
     kebell_admin_log($pdo, $adminId, 'pengaturan', 'Pengaturan situs diubah');
     kebell_json(['ok' => true]);

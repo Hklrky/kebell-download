@@ -130,14 +130,30 @@
     var msg = $('loginMsg');
     if (msg) msg.textContent = lock ? 'Terkunci ' + lock + ' detik karena 5x gagal login.' : '';
   }
+  var ADMIN_SECTION_LABELS = { dashboard: 'Dashboard', apps: 'APK', categories: 'Kategori', database: 'Database', license: 'Lisensi', settings: 'Pengaturan', logs: 'Log Aktivitas' };
   function showSection(name) {
     state.section = name;
     var login = $('adminLogin'), main = $('adminMain');
     if (login) login.style.display = 'none';
     if (main) main.style.display = '';
-    document.querySelectorAll('.admin-nav button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-section') === name); });
+    document.querySelectorAll('.admin-menu button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-section') === name); });
+    var label = $('adminMenuLabel'); if (label) label.textContent = ADMIN_SECTION_LABELS[name] || name;
+    closeAdminMenu();
     document.querySelectorAll('.admin-section').forEach(function (s) { s.style.display = s.id === 'adminSection-' + name ? '' : 'none'; });
+    if (name === 'license') renderLicenseStatus();
     renderAdmin();
+  }
+
+  /* Menu dropdown admin: buka/tutup, tutup saat klik di luar atau Esc. */
+  function closeAdminMenu() {
+    var wrap = $('adminMenuWrap'); if (wrap) wrap.classList.remove('open');
+    var btn = $('adminMenuBtn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleAdminMenu() {
+    var wrap = $('adminMenuWrap'); if (!wrap) return;
+    var open = !wrap.classList.contains('open');
+    wrap.classList.toggle('open', open);
+    var btn = $('adminMenuBtn'); if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
   function login(username, password) {
@@ -160,9 +176,17 @@
           var fd = new FormData();
           fd.append('username', username); fd.append('password', password);
           fetch('php/admin-api.php?action=login', { method: 'POST', body: fd })
-            .then(function (r) { return r.json(); }).catch(function () { return null; })
-            .then(function (d) { state.serverAdmin = !!(d && d.ok); });
-        } catch (e) { /* mode statis */ }
+            .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, body: d }; }); })
+            .catch(function () { return null; })
+            .then(function (res) {
+              var ok = !!(res && res.body && res.body.ok);
+              state.serverAdmin = ok;
+              state.serverLoginError = ok ? '' : ((res && res.body && res.body.error) || (res ? 'HTTP ' + res.status : 'server tidak menjawab'));
+              if (!ok) {
+                toast('Login server gagal (' + state.serverLoginError + '). Status lisensi & statistik server tidak bisa dibaca sampai login server berhasil — periksa password admin di database (bisa berbeda dari password lokal).', 'error');
+              }
+            });
+        } catch (e) { state.serverAdmin = false; state.serverLoginError = 'server tidak menjawab'; }
       } else {
         attempts.count = (attempts.count || 0) + 1;
         if (attempts.count >= 5) { attempts.until = Date.now() + 5 * 60 * 1000; attempts.count = 0; logActivity('login_gagal', 'Lockout 5 menit setelah 5x gagal'); }
@@ -343,14 +367,28 @@
     });
   }
 
-  /* Status lisensi di dashboard (dari php/admin-api.php?action=
-     license_status). Bila server tidak menjawab (mode statis),
-     tampilkan keterangan mode statis. */
-  function renderLicenseStatus() {
-    var el = $('admLicenseStatus'); if (!el) return;
-    fetch('php/admin-api.php?action=license_status').then(function (r) { return r.json(); }).then(function (res) {
-      if (!res || !res.license) throw new Error('no license');
-      var l = res.license;
+  /* Status lisensi di dashboard + halaman Lisensi (dari
+     php/admin-api.php?action=license_status).
+     PENTING: error server JANGAN disamarkan jadi "Mode statis".
+     - HTTP 401/503/500 + pesan JSON -> tampilkan pesan aslinya, supaya
+       penyebabnya kelihatan (sesi PHP habis, password server beda dari
+       password lokal, database belum dikonfigurasi, dsb.).
+     - Hanya bila fetch gagal total (server PHP tidak terjangkau / file
+       tidak ada) -> label "Mode statis" memang benar.
+     force=true melewati cache 6 jam (tombol "Periksa ulang"). */
+  function renderLicenseStatus(force) {
+    var el = $('admLicenseStatus'); var full = $('admLicenseFull');
+    if (!el && !full) return;
+    var url = 'php/admin-api.php?action=license_status' + (force ? '&force=1' : '');
+    fetch(url).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, ok: r.ok, body: d }; });
+    }).then(function (res) {
+      if (!res || !res.body || !res.body.license) {
+        var msg = (res && res.body && res.body.error) || 'Server menjawab bukan JSON (kemungkinan error PHP di admin-api.php).';
+        throw { http: true, status: res ? res.status : 0, message: msg };
+      }
+      var l = res.body.license;
+      state.licenseLast = l;
       var tok = l.token || {};
       var integ = l.integrity || {};
       var ok = /valid|aktif|active|ok/i.test(String(l.status || '')) && !/tidak|invalid|expired|kedaluwarsa/i.test(String(l.status || ''));
@@ -360,21 +398,66 @@
       var row = function (iconName, label, value) {
         return '<p class="lic-row"><span class="lic-icon" aria-hidden="true">' + icon(iconName) + '</span><span class="lic-label">' + label + '</span><strong class="lic-value">' + value + '</strong></p>';
       };
-      el.innerHTML = '<p class="lic-head"><span class="badge lic-pill ' + (ok ? 'lic-ok' : 'lic-warn') + '">' + icon(ok ? 'check' : 'info') + esc(l.status || '-') + '</span>' +
-        '<span class="lic-key">' + esc(l.key || '-') + '</span>' +
-        (l.expires_at ? '<span class="lic-exp">Berlaku sampai ' + esc(l.expires_at) + '</span>' : '') +
-        '<a class="btn btn-small" href="php/license.php">Kelola lisensi</a></p>' +
-        (l.reason ? '<p class="lic-reason">' + esc(l.reason) + '</p>' : '') +
-        row('key', 'Token kapabilitas', tok.valid ? 'Valid (' + esc(tok.source || '') + ', sampai ' + esc(tok.expires_at || '-') + ')' : 'Tidak ada / tidak valid') +
-        row('shield', 'Integritas file inti', esc(integ.status || '-') + (integ.reason ? ' — ' + esc(integ.reason) : '')) +
-        row('info', 'Encoding file lisensi', esc(l.encoding || '-'));
-    }).catch(function () {
-      var kpi = $('admKpiLicense'); if (kpi) kpi.textContent = 'Mode statis';
-      var kpiSub = $('admKpiLicenseSub'); if (kpiSub) kpiSub.textContent = 'Server lisensi tidak menjawab';
-      el.innerHTML = '<p class="lic-head"><span class="badge lic-pill lic-warn">' + icon('info') + 'Mode statis</span>' +
+      if (el) {
+        el.innerHTML = '<p class="lic-head"><span class="badge lic-pill ' + (ok ? 'lic-ok' : 'lic-warn') + '">' + icon(ok ? 'check' : 'info') + esc(l.status || '-') + '</span>' +
+          '<span class="lic-key">' + esc(l.key || '-') + '</span>' +
+          (l.expires_at ? '<span class="lic-exp">Berlaku sampai ' + esc(l.expires_at) + '</span>' : '') +
+          '<a class="btn btn-small" href="php/license.php">Kelola lisensi</a></p>' +
+          (l.reason ? '<p class="lic-reason">' + esc(l.reason) + '</p>' : '') +
+          row('box', 'Produk', esc(l.product || 'kebell-download')) +
+          row('info', 'Domain', esc(l.domain || '—')) +
+          row('key', 'Token kapabilitas', tok.valid ? 'Valid (' + esc(tok.source || '') + ', sampai ' + esc(tok.expires_at || '-') + ')' : 'Tidak ada / tidak valid') +
+          row('shield', 'Integritas file inti', esc(integ.status || '-') + (integ.reason ? ' — ' + esc(integ.reason) : '')) +
+          row('info', 'Encoding file lisensi', esc(l.encoding || '-'));
+      }
+      if (full) {
+        full.innerHTML = '<p class="lic-head"><span class="badge lic-pill ' + (ok ? 'lic-ok' : 'lic-warn') + '">' + icon(ok ? 'check' : 'info') + esc(l.status || '-') + '</span>' +
+          '<span class="lic-key">' + esc(l.key || '-') + '</span></p>' +
+          (l.reason ? '<p class="lic-reason">' + esc(l.reason) + '</p>' : '') +
+          row('box', 'Produk', esc(l.product || 'kebell-download')) +
+          row('info', 'Domain', esc(l.domain || '—')) +
+          row('calendar', 'Berlaku sampai', esc(l.expires_at || 'Selamanya / tidak ada tanggal')) +
+          row('key', 'Token kapabilitas', tok.valid ? 'Valid (' + esc(tok.source || '') + ', sampai ' + esc(tok.expires_at || '-') + ')' : 'Tidak ada / tidak valid') +
+          row('shield', 'Integritas file inti', esc(integ.status || '-') + (integ.reason ? ' — ' + esc(integ.reason) : '')) +
+          row('info', 'Encoding file lisensi', esc(l.encoding || '-'));
+      }
+    }).catch(function (err) {
+      var http = !!(err && err.http);
+      var detail = http ? String(err.message || ('HTTP ' + err.status)) : 'Server PHP tidak terjangkau dari sini (fetch gagal).';
+      var hint = '';
+      if (http && err.status === 401) hint = 'Sesi server habis, atau password admin di database berbeda dari password lokal — keluar lalu login ulang memakai password admin database.';
+      else if (http && err.status === 503) hint = 'Database belum dikonfigurasi — jalankan installer atau periksa php/config.php.';
+      else if (http) hint = 'Periksa log error PHP di cPanel (error_log) untuk detailnya.';
+      else hint = 'Kemungkinan server PHP belum jalan, file admin-api.php belum ter-upload, atau kamu membuka admin dalam mode statis (tanpa server).';
+      var kpi = $('admKpiLicense'); if (kpi) kpi.textContent = http ? 'Tidak terbaca' : 'Mode statis';
+      var kpiSub = $('admKpiLicenseSub'); if (kpiSub) kpiSub.textContent = http ? detail : 'Server lisensi tidak menjawab';
+      var html = '<p class="lic-head"><span class="badge lic-pill lic-warn">' + icon('info') + (http ? 'Tidak bisa dibaca' : 'Mode statis') + '</span>' +
         '<a class="btn btn-small" href="php/license.php">Halaman aktivasi</a></p>' +
-        '<p class="lic-reason">Status lisensi tidak bisa dicek dari sini. Kemungkinan server PHP belum jalan, atau kamu belum login ke server.</p>';
+        '<p class="lic-reason">' + esc(detail) + '</p>' +
+        '<p class="lic-reason">' + esc(hint) + '</p>';
+      if (el) el.innerHTML = html;
+      if (full) full.innerHTML = html;
     });
+  }
+
+  /* Aktivasi kunci baru dari halaman Lisensi admin. */
+  function activateLicense() {
+    var input = $('licenseKeyInput'), msg = $('licenseActivateMsg');
+    var key = input ? input.value.trim() : '';
+    if (!key) { if (msg) msg.textContent = 'Isi dulu kunci lisensinya.'; return; }
+    if (msg) msg.textContent = 'Mengaktifkan…';
+    fetch('php/admin-api.php?action=activate_license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ license_key: key }) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { status: r.status, ok: r.ok, body: d }; }); })
+      .then(function (res) {
+        if (res && res.body && res.body.ok) {
+          if (msg) msg.textContent = 'Lisensi aktif' + (res.body.code ? ' (' + res.body.code + ')' : '') + (res.body.online === false ? ' — verifikasi offline, server lisensi tidak menjawab.' : '.');
+          toast('Lisensi diaktifkan.', 'success');
+          renderLicenseStatus(true);
+        } else {
+          var e = (res && res.body && (res.body.error || res.body.message)) || ('HTTP ' + (res ? res.status : '?'));
+          if (msg) msg.textContent = 'Aktivasi gagal: ' + e;
+        }
+      }).catch(function () { if (msg) msg.textContent = 'Aktivasi gagal: server tidak menjawab (mode statis?).'; });
   }
   function drawChart(apps) {
     var wrap = $('admChartWrap'); if (!wrap) return;
@@ -478,7 +561,7 @@
       '<div class="stat"><strong>' + aktif + '</strong><span>APK aktif</span></div>' +
       '<div class="stat"><strong>' + (d.categories || []).length + '</strong><span>Kategori</span></div></div>' +
       '<p class="db-note">' + icon('database') + '<span>Data lokal tersimpan di localStorage <code>kebell_download_v1</code> di browser ini.</span></p>' +
-      '<p class="db-note">' + icon('info') + '<span>Skema server ada di <code>database/schema.sql</code> (MySQL) dan <code>database/schema.sqlite.sql</code> (SQLite). Cara importnya ada di <code>database/README-database.md</code> dan <code>CPANEL.md</code>.</span></p>';
+      '<p class="db-note">' + icon('info') + '<span>Skema server ada di <code>database/schema.sql</code> (MySQL) dan <code>database/schema.sqlite.sql</code> (SQLite). Cara importnya ada di <code>database/README-database.md</code>.</span></p>';
   }
 
   function renderAdmin() {
@@ -487,7 +570,6 @@
     var d = getData();
     var s = $('setSiteName'); if (s) s.value = (d.site && d.site.name) || 'Kebell Download';
     var t = $('setTagline'); if (t) t.value = (d.site && d.site.tagline) || '';
-    var b = $('setBanner'); if (b) b.value = (d.site && d.site.announcement) || '';
     var legacyAccent = { ['#6366' + 'f1']: '#16a34a', ['#4f46' + 'e5']: '#15803d', ['#8b5c' + 'f6']: '#22c55e', ['#a78b' + 'fa']: '#4ade80' };
     var theme = (d.site && d.site.theme) || {};
     var ac = $('setAccent'); if (ac) ac.value = legacyAccent[String(theme.accent || '').toLowerCase()] || theme.accent || '#16a34a';
@@ -584,8 +666,8 @@
   /* Tab admin dan judul section diberi ikon SVG. Teks lama dibersihkan
      dari emoji di depannya; data-section dan id tidak berubah. */
   function decorateAdminChrome() {
-    var navIcons = { dashboard: 'chart', apps: 'box', categories: 'folder', database: 'database', settings: 'sliders', logs: 'list' };
-    document.querySelectorAll('.admin-nav button').forEach(function (b) {
+    var navIcons = { dashboard: 'chart', apps: 'box', categories: 'folder', database: 'database', license: 'shield', settings: 'sliders', logs: 'list' };
+    document.querySelectorAll('.admin-menu button').forEach(function (b) {
       if (b.querySelector('.icon-svg')) return;
       var label = b.textContent.replace(/^[^A-Za-z]+/, '').trim();
       b.innerHTML = icon(navIcons[b.getAttribute('data-section')] || 'box') + '<span>' + esc(label) + '</span>';
@@ -602,6 +684,17 @@
 
   function bind() {
     decorateAdminChrome();
+    var menuBtn = $('adminMenuBtn');
+    if (menuBtn) menuBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleAdminMenu(); });
+    document.addEventListener('click', function (e) {
+      var wrap = $('adminMenuWrap');
+      if (wrap && wrap.classList.contains('open') && !e.target.closest('#adminMenuWrap')) closeAdminMenu();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAdminMenu(); });
+    var licRefresh = $('adminLicenseRefresh');
+    if (licRefresh) licRefresh.addEventListener('click', function () { renderLicenseStatus(true); });
+    var licForm = $('licenseActivateForm');
+    if (licForm) licForm.addEventListener('submit', function (e) { e.preventDefault(); activateLicense(); });
     var loginForm = $('loginForm');
     if (loginForm) loginForm.addEventListener('submit', function (e) { e.preventDefault(); login($('loginUser').value.trim(), $('loginPass').value); });
     var closeBtn = $('adminClose');
@@ -609,7 +702,7 @@
     var logoutBtn = $('adminLogout');
     if (logoutBtn) logoutBtn.addEventListener('click', logout);
     document.addEventListener('click', function (e) {
-      var nav = e.target.closest('.admin-nav button');
+      var nav = e.target.closest('.admin-menu button');
       if (nav) { showSection(nav.getAttribute('data-section')); return; }
       var btn = e.target.closest('[data-adm]');
       if (!btn) return;
@@ -752,12 +845,12 @@
       d.site = d.site || {};
       d.site.name = S.cleanText($('setSiteName').value, 100) || 'Kebell Download';
       d.site.tagline = S.cleanText($('setTagline').value, 200);
-      d.site.announcement = S.cleanText($('setBanner').value, 500);
+      delete d.site.announcement;
       var accent = $('setAccent').value, accent2 = $('setAccent2').value;
       if (/^#[0-9a-fA-F]{6}$/.test(accent)) d.site.theme = { accent: accent, accent2: /^#[0-9a-fA-F]{6}$/.test(accent2) ? accent2 : '#22c55e' };
       setData(d);
       try { localStorage.setItem('kebell_settings_v1', JSON.stringify(d.site)); } catch (err) {}
-      logActivity('pengaturan', 'Nama, tagline, tema, banner diubah');
+      logActivity('pengaturan', 'Nama, tagline, dan tema diubah');
       toast('Pengaturan situs tersimpan dan langsung tampil.', 'success');
       if (window.KebellApp) window.KebellApp.renderAll();
     });

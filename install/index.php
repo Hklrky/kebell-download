@@ -402,7 +402,7 @@ function kb_header(string $title, int $step): void
         . '@media(max-width:560px){.wrap{padding:24px 12px 46px}.card{padding:26px 18px;border-radius:22px}.card::before{left:22px;right:22px}.brand-name{font-size:1.24rem}.mark{width:47px;height:47px;border-radius:15px}.mark svg{width:24px;height:24px}.steps{margin-top:26px}.step-label{font-size:.6rem}.step-dot{width:29px;height:29px;font-size:.78rem}.step-dot svg{width:14px;height:14px}.steps::before,.steps::after{top:13.5px;left:20px;right:20px}.steps::after{right:auto;width:calc((100% - 40px)*var(--fill,0))}.actions{flex-direction:column;align-items:stretch}.actions .btn,form .btn{width:100%}form .btn{margin-bottom:8px}.actions .btn{margin-bottom:0}h1{font-size:1.38rem}td,th{padding:10px 11px}}'
         . '@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.btn:hover,.step.on .step-dot{transform:none}}'
         . '</style></head><body><div class="wrap">'
-        . '<div class="brand"><div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><div class="brand-text"><div class="brand-name">Kebell Download</div><div class="brand-sub">Installer <span class="version-pill">v4.6</span></div></div></div>';
+        . '<div class="brand"><div class="mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div><div class="brand-text"><div class="brand-name">Kebell Download</div><div class="brand-sub">Installer <span class="version-pill">v4.7</span></div></div></div>';
     $pct = (int)(($step - 1) / max(1, count($steps) - 1) * 100);
     echo '<div class="steps" style="--fill:' . ($pct / 100) . '">';
     foreach ($steps as $i => $label) {
@@ -673,10 +673,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $mode = kb_clean($_POST['license_mode'] ?? 'trial', 20);
         $key = kb_clean($_POST['license_key'] ?? '', 500);
-        // Server lisensi default: https://bridge.bayarkuy.web.id
+        // Server lisensi bawaan dipakai bila kolom dikosongkan
         // (field license_server_url; field lama license_generator_url
         // tetap dibaca sebagai fallback bila diisi).
-        $serverUrl = kb_clean($_POST['license_server_url'] ?? $_POST['license_generator_url'] ?? 'https://bridge.bayarkuy.web.id', 500);
+        $serverUrl = kb_clean($_POST['license_server_url'] ?? $_POST['license_generator_url'] ?? '', 500);
         $generatorUrl = $serverUrl;
         $host = strtolower(explode(':', (string)($_SERVER['HTTP_HOST'] ?? ''))[0]);
         $license = null;
@@ -968,7 +968,7 @@ if ($step === 1) {
         . '<label class="choice"><input type="radio" name="license_mode" value="trial" checked><span><strong>Trial 14 hari</strong> — kunci dibuat lokal, ganti sebelum habis.</span></label>'
         . '<label class="choice"><input type="radio" name="license_mode" value="key"><span><strong>Punya kunci</strong> — tempel kunci resmi ber-ID KD (KD-XXXX-… / KD.…).</span></label>'
         . '<label for="license_key">Kunci lisensi (bila memilih "Saya punya kunci")</label><input id="license_key" name="license_key" maxlength="500" placeholder="KD-XXXX-XXXX-XXXX-XXXX">'
-        . '<label for="license_server_url">Server lisensi</label><input id="license_server_url" name="license_server_url" type="url" maxlength="500" value="https://bridge.bayarkuy.web.id">'
+        . '<label for="license_server_url">Server lisensi (opsional)</label><input id="license_server_url" name="license_server_url" type="url" maxlength="500" placeholder="Dikosongkan = server bawaan">'
         . '<p class="actions"><button class="btn" type="submit">Simpan Lisensi &amp; Lanjut <svg width="18" height="18" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button> <a class="btn btn-ghost" href="index.php?step=4"><svg width="18" height="18" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> Kembali</a></p>'
         . '</form></div>';
 } elseif ($step === 6) {

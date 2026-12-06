@@ -5,6 +5,7 @@
  *   GET php/api.php?action=detail&slug=chatkita
  *   GET php/api.php?action=categories
  *   GET php/api.php?action=settings
+ *   POST php/api.php?action=stats     (body: token — total live + pengunjung online)
  *   POST php/api.php?action=download  (body: slug, kind=download|mirror)
  *   POST php/api.php?action=view      (body: slug)
  *   POST php/api.php?action=favorite  (body: slug, token)
@@ -239,8 +240,45 @@ if ($action === 'categories') {
 
 if ($action === 'settings') {
     $rows = $pdo->query('SELECT `key`, `value` FROM settings')->fetchAll(PDO::FETCH_KEY_PAIR);
-    $ann = $pdo->query("SELECT message FROM announcements WHERE is_active = 1 ORDER BY created_at DESC LIMIT 1")->fetch();
-    kebell_json(['ok' => true, 'source' => 'mysql', 'settings' => $rows, 'announcement' => $ann['message'] ?? '']);
+    kebell_json(['ok' => true, 'source' => 'mysql', 'settings' => $rows]);
+}
+
+if ($action === 'stats') {
+    // Statistik live untuk polling halaman publik (tiap ~15 detik):
+    // total APK/unduhan/dilihat + angka per APK + pengunjung online.
+    // Online dihitung dari heartbeat token pengunjung (tabel
+    // visitors_online dibuat otomatis bila belum ada; token yang
+    // tidak terlihat 5 menit dihapus). Tanpa token yang valid,
+    // statistik tetap dikembalikan dengan online = jumlah saat ini.
+    $token = kebell_clean_text($_POST['token'] ?? '', 64);
+    if (preg_match('/^[a-f0-9]{32,64}$/', $token)) {
+        try {
+            $pdo->exec('CREATE TABLE IF NOT EXISTS visitors_online (token VARCHAR(64) NOT NULL PRIMARY KEY, last_seen TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+            $pdo->prepare('INSERT INTO visitors_online (token, last_seen) VALUES (:t, NOW()) ON DUPLICATE KEY UPDATE last_seen = NOW()')->execute([':t' => $token]);
+            $pdo->exec('DELETE FROM visitors_online WHERE last_seen < (NOW() - INTERVAL 5 MINUTE)');
+        } catch (Throwable $e) {
+            // Statistik tetap jalan tanpa angka online.
+        }
+    }
+    $online = 0;
+    try {
+        $online = (int)$pdo->query('SELECT COUNT(*) FROM visitors_online WHERE last_seen >= (NOW() - INTERVAL 5 MINUTE)')->fetchColumn();
+    } catch (Throwable $e) {
+        $online = 0;
+    }
+    $tot = $pdo->query('SELECT COUNT(*) AS apps, COALESCE(SUM(downloads), 0) AS downloads, COALESCE(SUM(views), 0) AS views FROM apps WHERE is_active = 1')->fetch();
+    $cats = (int)$pdo->query('SELECT COUNT(*) FROM categories WHERE is_active = 1')->fetchColumn();
+    $rows = $pdo->query('SELECT slug AS id, downloads, views FROM apps WHERE is_active = 1 ORDER BY downloads DESC LIMIT 200')->fetchAll();
+    kebell_json([
+        'ok' => true, 'source' => 'mysql',
+        'total_apps' => (int)$tot['apps'],
+        'total_downloads' => (int)$tot['downloads'],
+        'total_views' => (int)$tot['views'],
+        'categories' => $cats,
+        'online' => $online,
+        'apps' => $rows,
+        'now' => date('Y-m-d H:i:s'),
+    ]);
 }
 
 if ($action === 'download' || $action === 'view') {

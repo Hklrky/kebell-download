@@ -414,13 +414,13 @@ function kebell_license_check(?PDO $pdo = null, bool $force = false): array
 {
     $pdo = $pdo ?? kebell_pdo();
     if ($pdo === null) {
-        return ['valid' => false, 'status' => 'no_db', 'key' => '', 'expires_at' => null, 'reason' => 'Database belum dikonfigurasi.'];
+        return ['valid' => false, 'status' => 'no_db', 'key' => '', 'expires_at' => null, 'domain' => '', 'reason' => 'Database belum dikonfigurasi.'];
     }
     $settings = kebell_license_settings($pdo);
     $key = kebell_license_normalize_key((string)($settings['license_key'] ?? ''));
     $host = kebell_license_host();
     if ($key === '') {
-        return ['valid' => false, 'status' => 'missing', 'key' => '', 'expires_at' => null, 'reason' => 'Belum ada lisensi — aktifkan trial 14 hari atau masukkan kunci resmi di halaman aktivasi.'];
+        return ['valid' => false, 'status' => 'missing', 'key' => '', 'expires_at' => null, 'domain' => '', 'reason' => 'Belum ada lisensi — aktifkan trial 14 hari atau masukkan kunci resmi di halaman aktivasi.'];
     }
     // Cache 6 jam: bila kunci sama dan cache belum habis, pakai hasil lama.
     if (!$force) {
@@ -433,6 +433,7 @@ function kebell_license_check(?PDO $pdo = null, bool $force = false): array
                 'status' => $cached === 'valid' ? (string)($settings['license_status'] ?? 'active') : 'invalid',
                 'key' => $key,
                 'expires_at' => ($settings['license_expires_at'] ?? null) ?: null,
+                'domain' => (string)($settings['license_domain'] ?? ''),
                 'reason' => (string)($settings['license_cache_reason'] ?? ''),
             ];
         }
@@ -465,13 +466,16 @@ function kebell_license_check(?PDO $pdo = null, bool $force = false): array
         if (!empty($result['expires_at'])) {
             kebell_license_save_setting($pdo, 'license_expires_at', $result['expires_at']);
         }
+        if (!empty($result['domain'])) {
+            kebell_license_save_setting($pdo, 'license_domain', (string)$result['domain']);
+        }
         $pdo->prepare('INSERT INTO licenses (license_key, product_slug, domain, expires_at, status, last_verified_at) VALUES (:k, \'kebell-download\', :d, :e, :s, NOW()) ON DUPLICATE KEY UPDATE expires_at = VALUES(expires_at), status = VALUES(status), last_verified_at = VALUES(last_verified_at)')
             ->execute([':k' => $key, ':d' => $result['domain'], ':e' => $result['expires_at'], ':s' => $status]);
     } catch (Throwable $e) {
         // Cache gagal ditulis bukan alasan menggagalkan pemeriksaan.
         error_log('Kebell license cache: ' . $e->getMessage());
     }
-    return ['valid' => $result['valid'], 'status' => $status, 'key' => $key, 'expires_at' => $result['expires_at'], 'reason' => $result['reason']];
+    return ['valid' => $result['valid'], 'status' => $status, 'key' => $key, 'expires_at' => $result['expires_at'], 'domain' => (string)($result['domain'] ?? ''), 'reason' => $result['reason']];
 }
 
 function kebell_license_is_valid(?PDO $pdo = null): bool
@@ -1010,6 +1014,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
         kebell_json(['ok' => true, 'license' => [
             'valid' => $c['valid'], 'status' => $c['status'],
             'key' => kebell_license_mask($c['key']), 'expires_at' => $c['expires_at'], 'reason' => $c['reason'],
+            'domain' => (string)($c['domain'] ?? ''), 'product' => 'kebell-download',
             'token' => $tok ? ['valid' => true, 'source' => $tok['source'], 'expires_at' => $tok['expires_at']] : ['valid' => false, 'source' => '', 'expires_at' => null],
             'integrity' => ['status' => $integ['status'], 'checked' => $integ['checked'], 'reason' => $integ['reason']],
             'encoding' => kebell_license_encoding_status(),
@@ -1062,7 +1067,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
             . '<label for="license_key">Kunci lisensi (KD-XXXX-… / KD.… / KD-TRIAL-…)</label>'
             . '<input id="license_key" name="license_key" required maxlength="500" placeholder="KD-XXXX-XXXX-XXXX-XXXX">'
             . '<p><button class="btn" type="submit">Aktifkan Lisensi</button></p></form>'
-            . '<p class="muted">Aktivasi online ke server lisensi (license_server_url, default https://bridge.bayarkuy.web.id). Bila tidak bisa dihubungi, dipakai verifikasi offline.</p>'
+            . '<p class="muted">Aktivasi online ke server lisensi. Bila tidak bisa dihubungi, dipakai verifikasi offline.</p>'
             . '<p class="muted">Tanpa lisensi yang valid, panel admin diblokir — situs publik tetap tampil dengan banner "Lisensi tidak valid". Pemeriksaan lisensi di sisi server tidak bisa 100% anti-crack; kunci generator (private key) jangan pernah disimpan di server ini.</p>';
     }
     echo '<p><a href="../">← Kembali ke situs</a></p></div></div></body></html>';

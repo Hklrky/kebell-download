@@ -15,8 +15,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2316a34a'/%3E%3Cstop offset='1' stop-color='%2322c55e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14v22m0 0 8-8m-8 8-8-8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 44v4a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-4' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com; font-src 'self'; connect-src 'self'; frame-ancestors 'self'">
-<script src="js/theme.js?v=4.6"></script>
-<link rel="stylesheet" href="css/style.css?v=4.6">
+<script src="js/theme.js?v=4.7"></script>
+<link rel="stylesheet" href="css/style.css?v=4.7">
 </head>
 <body>
 <!-- Pustaka ikon SVG: semua ikon antarmuka memakai currentColor -->
@@ -52,29 +52,44 @@
   <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></symbol>
   <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 20h12"/><path d="M12 6H5m7 0h7"/><path d="M5 6 2.8 12a3.6 3.6 0 0 0 4.4 0zM19 6l-2.2 6a3.6 3.6 0 0 0 4.4 0z"/></symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 11 8.5-7 8.5 7"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1H10v-6h4v6h3.5a1 1 0 0 0 1-1V9.5"/></symbol>
 </svg>
 <a class="skip-link" href="#appGrid">Lewati ke daftar APK</a>
-<div class="announce" id="announceBar" role="status"></div>
 <header class="site-header">
   <div class="container header-inner">
     <button class="logo" id="siteLogo" aria-label="Kebell Download — beranda">
       <span class="logo-mark" aria-hidden="true"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-download"/></svg></span>
-      <span class="logo-text"><span id="siteName">Kebell Download</span><small id="siteTagline">Download APK Aman, Cepat, dan Gratis</small></span>
+      <span class="logo-text"><span id="siteName">Kebell Download</span></span>
     </button>
+    <div class="nav-menu-wrap">
+      <button class="menu-toggle" id="menuToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="navMenu" aria-label="Buka menu">
+        <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+      <nav class="nav-menu" id="navMenu" aria-label="Menu utama">
+        <button class="nav-item" id="menuHome" type="button"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-home"/></svg><span>Beranda</span></button>
+        <button class="nav-item" id="menuCategories" type="button"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-grid"/></svg><span>Kategori</span></button>
+        <button class="nav-item" id="favOnlyBtn" type="button" aria-pressed="false"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-heart"/></svg><span>Favorit</span></button>
+        <button class="nav-item" id="historyBtn" type="button"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat</span></button>
+        <button class="nav-item theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Aktifkan mode malam"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><span>Mode Malam</span></button>
+        <div class="nav-sep" aria-hidden="true"></div>
+        <button class="nav-item" id="dataSaverToggle" type="button" aria-pressed="false"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-gauge"/></svg><span>Hemat Data</span></button>
+        <button class="nav-item" id="printBtn" type="button"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak</span></button>
+        <button class="nav-item" id="menuAdmin" type="button"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-shield"/></svg><span>Admin</span></button>
+      </nav>
+    </div>
+  </div>
+</header>
+<div class="search-row">
+  <div class="container">
     <div class="search-box" role="search">
       <svg class="icon search-icon" width="19" height="19" aria-hidden="true"><use href="#i-search"/></svg>
       <label for="searchInput" class="sr-only">Cari APK</label>
       <input type="search" id="searchInput" placeholder="Cari APK, game, tools…" autocomplete="off" aria-label="Cari APK">
     </div>
-    <nav class="header-actions" aria-label="Aksi cepat">
-      <button class="btn" id="favOnlyBtn" aria-pressed="false"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-heart"/></svg><span>Favorit</span></button>
-      <button class="btn" id="historyBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat</span></button>
-      <button class="btn" id="dataSaverToggle"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-gauge"/></svg><span>Hemat Data</span></button>
-      <button class="btn" id="printBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak</span></button>
-      <button class="btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Aktifkan mode malam"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><span>Mode Malam</span></button>
-    </nav>
   </div>
-</header>
+</div>
 
 <main>
   <section class="hero">
@@ -98,7 +113,9 @@
         <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-eye"/></svg></span><b id="statViews">0</b><span>Total Dilihat</span></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-layers"/></svg></span><b id="statCategories">0</b><span>Kategori</span></div>
         <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-heart"/></svg></span><b id="statFav">0</b><span>Favorit Saya</span></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-gauge"/></svg></span><b id="statOnline">–</b><span>Online Sekarang</span></div>
       </div>
+      <p class="live-indicator" id="liveIndicator"><span class="live-dot" id="liveDot" aria-hidden="true"></span><span id="liveLabel">Memuat…</span><span class="live-sep" aria-hidden="true">·</span><span id="liveUpdated">Menghubungkan ke server…</span></p>
     </div>
   </section>
 
@@ -234,7 +251,7 @@
     </div>
     <div>
       <strong>Jelajahi</strong>
-      <p><a href="#appGrid">Semua APK</a><br><a href="#trending">Trending hari ini</a><br><a href="README.md">Cara pakai</a><br><a href="CPANEL.md">Deploy cPanel</a></p>
+      <p><a href="#appGrid">Semua APK</a><br><a href="#trending">Trending hari ini</a><br><a href="#catTitle">Kategori</a><br><a href="#newTitle">Terbaru</a></p>
     </div>
     <div>
       <strong>Sebelum memasang</strong>
@@ -322,8 +339,7 @@
       <div class="admin-brand">
         <span class="logo-mark" aria-hidden="true"><svg class="icon" width="24" height="24"><use href="#i-download"/></svg></span>
         <div>
-          <h1>Panel Admin</h1>
-          <p class="admin-brand-sub">Kebell Download</p>
+          <h1>Kebell Download — Admin</h1>
         </div>
       </div>
       <div class="admin-head-actions">
@@ -348,15 +364,23 @@
     </div>
 
     <div id="adminMain" style="display:none">
+      <div class="admin-menu-wrap" id="adminMenuWrap">
+        <button class="btn admin-menu-btn" id="adminMenuBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="adminMenu">
+          <svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-menu"/></svg>
+          <span id="adminMenuLabel">Dashboard</span>
+          <svg class="icon admin-menu-chev" width="18" height="18" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+        </button>
+        <div class="admin-menu" id="adminMenu" role="menu" aria-label="Menu admin">
+          <button data-section="dashboard" class="active" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-dashboard"/></svg> Dashboard</button>
+          <button data-section="apps" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-package"/></svg> APK</button>
+          <button data-section="categories" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-folder"/></svg> Kategori</button>
+          <button data-section="database" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-database"/></svg> Database</button>
+          <button data-section="license" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-shield"/></svg> Lisensi</button>
+          <button data-section="settings" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-settings"/></svg> Pengaturan</button>
+          <button data-section="logs" role="menuitem"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-scroll"/></svg> Log Aktivitas</button>
+        </div>
+      </div>
       <div class="admin-layout">
-        <nav class="admin-nav" aria-label="Menu admin">
-          <button data-section="dashboard" class="active"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-dashboard"/></svg> Dashboard</button>
-          <button data-section="apps"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-package"/></svg> APK</button>
-          <button data-section="categories"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-folder"/></svg> Kategori</button>
-          <button data-section="database"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-database"/></svg> Database</button>
-          <button data-section="settings"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-settings"/></svg> Pengaturan</button>
-          <button data-section="logs"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-scroll"/></svg> Log Aktivitas</button>
-        </nav>
         <div>
           <section class="admin-section" id="adminSection-dashboard">
             <div class="admin-card">
@@ -465,7 +489,25 @@
                 <label class="btn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-refresh"/></svg> Restore Backup <input type="file" id="adminRestoreFile" accept=".json,application/json" hidden></label>
                 <button class="btn btn-danger" id="adminReset">Reset ke Data Contoh</button>
               </div>
-              <p><small>Export SQL menghasilkan pernyataan INSERT untuk <code>categories</code>, <code>apps</code>, dan <code>app_links</code> dari data localStorage saat ini. Import ke MySQL: <code>mysql -u root -p kebell &lt; kebell-export.sql</code> (setelah <code>database/schema.sql</code>). Skema lengkap ada di <code>database/</code> — lihat <code>database/README-database.md</code> dan <code>CPANEL.md</code>.</small></p>
+              <p><small>Export SQL menghasilkan pernyataan INSERT untuk <code>categories</code>, <code>apps</code>, dan <code>app_links</code> dari data localStorage saat ini. Import ke MySQL: <code>mysql -u root -p kebell &lt; kebell-export.sql</code> (setelah <code>database/schema.sql</code>). Skema lengkap ada di <code>database/</code> — lihat <code>database/README-database.md</code>.</small></p>
+            </div>
+          </section>
+
+          <section class="admin-section" id="adminSection-license" style="display:none">
+            <div class="admin-card">
+              <h3>Lisensi</h3>
+              <p class="admin-note">Status lisensi dibaca dari server (tabel settings) dan diverifikasi ke server lisensi bila memakai kunci KD terdaftar. Bila status tidak terbaca, baca pesan errornya — jangan ditebak.</p>
+              <div id="admLicenseFull"><p>Memeriksa status lisensi…</p></div>
+              <div class="admin-actions-row">
+                <button class="btn" id="adminLicenseRefresh" type="button"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-refresh"/></svg> Periksa ulang</button>
+                <a class="btn" href="php/license.php">Kelola lisensi</a>
+              </div>
+              <form id="licenseActivateForm" class="license-activate">
+                <label for="licenseKeyInput">Aktifkan kunci lisensi baru</label>
+                <input id="licenseKeyInput" placeholder="KD-XXXX-XXXX-XXXX-XXXX" autocomplete="off" maxlength="500">
+                <button class="btn btn-primary" type="submit">Aktifkan</button>
+                <p id="licenseActivateMsg" class="login-msg" role="alert"></p>
+              </form>
             </div>
           </section>
 
@@ -476,7 +518,6 @@
                 <div class="form-grid">
                   <div class="form-field"><label for="setSiteName">Nama web</label><input id="setSiteName" maxlength="100"></div>
                   <div class="form-field"><label for="setTagline">Tagline</label><input id="setTagline" maxlength="200"></div>
-                  <div class="form-field form-field-wide"><label for="setBanner">Banner pengumuman</label><input id="setBanner" maxlength="500"></div>
                   <div class="form-field"><label for="setAccent">Warna aksen</label><input id="setAccent" type="color" value="#16a34a"></div>
                   <div class="form-field"><label for="setAccent2">Warna aksen 2</label><input id="setAccent2" type="color" value="#22c55e"></div>
                 </div>
@@ -511,8 +552,8 @@
 <!-- Instalasi pertama kali: bila database belum terhubung, js/app.js
      memeriksa php/api.php?action=status lalu mengarahkan ke install/
      (wizard 7 langkah). Hapus folder install/ setelah instalasi selesai. -->
-<script src="js/security.js?v=4.6"></script>
-<script src="js/app.js?v=4.6"></script>
-<script src="js/admin.js?v=4.6"></script>
+<script src="js/security.js?v=4.7"></script>
+<script src="js/app.js?v=4.7"></script>
+<script src="js/admin.js?v=4.7"></script>
 </body>
 </html>

@@ -13,11 +13,11 @@
   var VERSIONS_KEY = 'kebell_seen_versions_v1';
 
   var state = {
-    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#16a34a', accent2: '#22c55e' } },
+    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', theme: { accent: '#16a34a', accent2: '#22c55e' } },
     q: '', category: 'semua', sort: 'downloads', view: 'grid',
     minRating: 0, maxSize: 0, onlyFeatured: false, onlyNew: false, onlyFav: false,
     page: 1, perPage: 12, favorites: [], history: [], compare: [],
-    dataSaver: false, source: 'local'
+    dataSaver: false, source: 'local', online: 0, live: false
   };
 
   function $(id) { return document.getElementById(id); }
@@ -286,6 +286,84 @@
     set('statViews', fmtNum(totalViews));
     set('statCategories', state.categories.length);
     set('statFav', state.favorites.length);
+    set('statOnline', state.live ? fmtNum(state.online) : '–');
+  }
+
+  /* ---------- Data realtime (v4.7) ----------
+     Polling php/api.php?action=stats tiap 15 detik (jeda saat tab
+     tersembunyi). Server mengembalikan total + angka unduhan/dilihat
+     per APK + pengunjung online (heartbeat token). Bila server tidak
+     menjawab (mode statis), label berubah jadi "Lokal" dan angka
+     tetap dihitung dari data lokal. */
+  var LIVE_INTERVAL_MS = 15000, liveTimer = null;
+  function setLiveState(ok) {
+    state.live = !!ok;
+    var dot = $('liveDot'), label = $('liveLabel'), upd = $('liveUpdated');
+    if (dot) dot.classList.toggle('is-live', !!ok);
+    if (label) label.textContent = ok ? 'Live' : 'Lokal';
+    if (upd) upd.textContent = ok ? 'Diperbarui ' + new Date().toLocaleTimeString('id-ID') : 'Data lokal — bukan live';
+    var ind = $('liveIndicator'); if (ind) ind.classList.toggle('is-live', !!ok);
+    renderStats();
+  }
+  function updateNumbersIn(root, app) {
+    if (!root) return;
+    var items = root.querySelectorAll('.stat-item strong');
+    if (items.length >= 2) {
+      var dl = fmtNum(app.downloads), vw = fmtNum(app.views);
+      if (items[0].textContent !== dl) items[0].textContent = dl;
+      if (items[1].textContent !== vw) items[1].textContent = vw;
+    }
+  }
+  function updateCardNumbers() {
+    var byId = {};
+    state.apps.forEach(function (a) { byId[String(a.id)] = a; });
+    document.querySelectorAll('.card[data-id]').forEach(function (card) {
+      var app = byId[card.getAttribute('data-id')];
+      if (app) updateNumbersIn(card, app);
+    });
+    var detail = $('detailStats'), dlBtn = $('detailDownloadBtn');
+    var openId = dlBtn ? dlBtn.getAttribute('data-id') : null;
+    var openApp = openId ? state.apps.filter(function (a) { return String(a.id) === String(openId); })[0] : null;
+    if (detail && openApp) updateNumbersIn(detail, openApp);
+  }
+  function applyLiveStats(d) {
+    state.online = Number(d.online) || 0;
+    var byId = {};
+    (d.apps || []).forEach(function (row) { byId[String(row.id)] = row; });
+    state.apps.forEach(function (a) {
+      var row = byId[String(a.id)];
+      if (row) { a.downloads = Number(row.downloads) || 0; a.views = Number(row.views) || 0; }
+    });
+    var set = function (id, v) { var el = $(id); if (el) el.textContent = v; };
+    set('statApps', d.total_apps);
+    set('statDownloads', fmtNum(d.total_downloads));
+    set('statViews', fmtNum(d.total_views));
+    set('statCategories', d.categories);
+    updateCardNumbers();
+    var adm = $('adminMain');
+    if (adm && adm.style.display !== 'none') {
+      set('admTotalApps', d.total_apps);
+      set('admTotalDl', fmtNum(d.total_downloads));
+      set('admTotalViews', fmtNum(d.total_views));
+    }
+    setLiveState(true);
+  }
+  function refreshLiveStats() {
+    if (document.hidden) return;
+    var token = '';
+    try { token = getVisitorToken(); } catch (e) { token = ''; }
+    fetch('php/api.php?action=stats', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(token), cache: 'no-store', credentials: 'same-origin', signal: AbortSignal.timeout(4000) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok) applyLiveStats(d); else throw new Error('stats gagal'); })
+      .catch(function () { setLiveState(false); });
+  }
+  function startLivePolling() {
+    stopLivePolling();
+    refreshLiveStats();
+    liveTimer = setInterval(function () { if (!document.hidden) refreshLiveStats(); }, LIVE_INTERVAL_MS);
+  }
+  function stopLivePolling() {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
   }
 
   function renderSections() {
@@ -345,12 +423,6 @@
     var cmpCount = $('compareCount'); if (cmpCount) cmpCount.textContent = state.compare.length + ' dipilih (maks 3)';
   }
 
-  function renderAnnouncement() {
-    var bar = $('announceBar');
-    if (!bar) return;
-    var msg = state.site.announcement || '';
-    if (msg) { bar.textContent = msg; bar.style.display = ''; } else { bar.style.display = 'none'; }
-  }
   function applyTheme() {
     var r = document.documentElement.style;
     if (state.site.theme) {
@@ -363,14 +435,14 @@
       r.setProperty('--accent2', accent2);
     }
     var name = $('siteName'); if (name) name.textContent = state.site.name || 'Kebell Download';
-    var tag = $('siteTagline'); if (tag) tag.textContent = state.site.tagline || '';
+    var tag = $('heroText'); if (tag && state.site.tagline) tag.textContent = state.site.tagline;
     document.title = (state.site.name || 'Kebell Download') + ' — ' + (state.site.tagline || 'Download APK Aman, Cepat, dan Gratis');
   }
   function applyMode() {
     if (window.KebellTheme) window.KebellTheme.sync();
   }
 
-  function renderAll() { applyTheme(); renderAnnouncement(); renderStats(); renderSections(); renderCategories(); renderList(); checkVersionUpdates(); }
+  function renderAll() { applyTheme(); renderStats(); renderSections(); renderCategories(); renderList(); checkVersionUpdates(); }
 
   /* Banner lisensi di situs publik (situs tetap tampil, hanya banner).
      Status lisensi berasal dari php/api.php?action=status. */
@@ -415,7 +487,7 @@
     }
   }
   function renderUpdateBadge() {
-    var btn = $('historyBtn'); if (!btn || !btn.parentNode) return;
+    var btn = $('historyBtn'); if (!btn) return;
     var badge = $('updateBadge');
     var n = (state.versionUpdates || []).length;
     if (!n) { if (badge) badge.remove(); return; }
@@ -424,7 +496,7 @@
       badge.id = 'updateBadge';
       badge.title = 'Pembaruan versi APK tersedia — klik Riwayat untuk melihat, versi terbaru ada di daftar APK';
       badge.className = 'update-badge';
-      btn.parentNode.insertBefore(badge, btn.nextSibling);
+      btn.appendChild(badge);
     }
     badge.textContent = n + ' update';
     badge.setAttribute('aria-label', n + ' pembaruan versi APK tersedia');
@@ -456,8 +528,11 @@
     state.history.unshift({ id: app.id, name: app.name, at: new Date().toISOString(), kind: kind || 'download' });
     saveState(); saveHistory();
     renderStats(); renderList(); renderSections();
-    // Catat ke server bila tersedia (abaikan bila gagal)
-    fetch('php/api.php?action=download', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slug=' + encodeURIComponent(app.id) + '&kind=' + encodeURIComponent(kind || 'download') }).catch(function () {});
+    // Catat ke server bila tersedia (abaikan bila gagal), lalu tarik
+    // angka live terbaru supaya unduhan langsung tercermin.
+    fetch('php/api.php?action=download', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slug=' + encodeURIComponent(app.id) + '&kind=' + encodeURIComponent(kind || 'download') })
+      .then(function () { setTimeout(refreshLiveStats, 800); })
+      .catch(function () {});
     showDownloadProgress(app, url);
   }
 
@@ -479,7 +554,9 @@
     var app = findApp(id); if (!app) return;
     app.views = (Number(app.views) || 0) + 1;
     saveState();
-    fetch('php/api.php?action=view', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slug=' + encodeURIComponent(app.id) }).catch(function () {});
+    fetch('php/api.php?action=view', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'slug=' + encodeURIComponent(app.id) })
+      .then(function () { setTimeout(refreshLiveStats, 800); })
+      .catch(function () {});
     var fav = state.favorites.indexOf(app.id) !== -1;
     $('detailTitle').textContent = app.name;
     $('detailIcon').innerHTML = appIconInner(app);
@@ -629,7 +706,7 @@
       if (e.target.classList && e.target.classList.contains('modal')) closeModals();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') closeModals();
+      if (e.key === 'Escape') { closeModals(); closeMenu(); }
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) { e.preventDefault(); if (window.KebellAdmin) window.KebellAdmin.open(); }
     });
 
@@ -677,6 +754,34 @@
     });
     var exportCsvBtn = $('exportHistoryCsvBtn');
     if (exportCsvBtn) exportCsvBtn.addEventListener('click', exportHistoryCsv);
+    /* Menu dropdown header: hanya nama web + tombol menu. */
+    var menuToggle = $('menuToggle'), navMenu = $('navMenu');
+    function closeMenu() {
+      if (navMenu) navMenu.classList.remove('open');
+      if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+    }
+    if (menuToggle && navMenu) {
+      menuToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = navMenu.classList.toggle('open');
+        menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) {
+        if (navMenu.classList.contains('open') && !navMenu.contains(e.target) && !menuToggle.contains(e.target)) closeMenu();
+      });
+      navMenu.addEventListener('click', function (e) {
+        if (e.target.closest('.nav-item')) closeMenu();
+      });
+    }
+    var menuHome = $('menuHome');
+    if (menuHome) menuHome.addEventListener('click', function () { closeModals(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    var menuCat = $('menuCategories');
+    if (menuCat) menuCat.addEventListener('click', function () { var el = $('catTitle'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    var menuAdmin = $('menuAdmin');
+    if (menuAdmin) menuAdmin.addEventListener('click', function () { if (window.KebellAdmin) window.KebellAdmin.open(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopLivePolling(); else startLivePolling();
+    });
     var logo = $('siteLogo');
     if (logo) {
       var clicks = 0, last = 0;
@@ -706,5 +811,6 @@
     loadData();
     renderHistory();
     getVisitorToken();
+    startLivePolling();
   });
 })();
