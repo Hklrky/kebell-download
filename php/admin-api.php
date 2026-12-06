@@ -235,7 +235,7 @@ if ($action === 'save_app') {
         ':size_text' => kebell_clean_text($input['sizeText'] ?? '', 20),
         ':rating' => min(5, max(0, (float)($input['rating'] ?? 0))),
         ':description' => kebell_clean_text($input['description'] ?? '', 2000),
-        ':icon' => kebell_clean_text($input['icon'] ?? '📦', 20),
+        ':icon' => kebell_clean_text($input['icon'] ?? '', 20),
         ':is_featured' => !empty($input['featured']) ? 1 : 0,
         ':is_new' => !empty($input['isNew']) ? 1 : 0,
         ':is_hot' => !empty($input['isHot']) ? 1 : 0,

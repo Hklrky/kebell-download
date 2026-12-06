@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,16 +11,16 @@
 <meta property="og:title" content="Kebell Download — Download APK Aman, Cepat, dan Gratis">
 <meta property="og:description" content="Kumpulan APK pilihan: game, tools, sosial, musik, foto, dan edukasi.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#4f46e5">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14v22m0 0 8-8m-8 8-8-8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 44v4a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-4' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0f0c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2316a34a'/%3E%3Cstop offset='1' stop-color='%2322c55e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 14v22m0 0 8-8m-8 8-8-8' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 44v4a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4v-4' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.qrserver.com; font-src 'self'; connect-src 'self'; frame-ancestors 'self'">
-<script src="js/theme.js"></script>
-<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js?v=4.6"></script>
+<link rel="stylesheet" href="css/style.css?v=4.6">
 </head>
 <body>
 <!-- Pustaka ikon SVG: semua ikon antarmuka memakai currentColor -->
-<svg class="icon-defs" aria-hidden="true" focusable="false">
+<svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.3l-5.1 2.7L8 13.4 3.8 9.5l5.7-.7z"/></symbol>
@@ -58,19 +58,19 @@
 <header class="site-header">
   <div class="container header-inner">
     <button class="logo" id="siteLogo" aria-label="Kebell Download — beranda">
-      <span class="logo-mark" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></span>
+      <span class="logo-mark" aria-hidden="true"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-download"/></svg></span>
       <span class="logo-text"><span id="siteName">Kebell Download</span><small id="siteTagline">Download APK Aman, Cepat, dan Gratis</small></span>
     </button>
     <div class="search-box" role="search">
-      <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <svg class="icon search-icon" width="19" height="19" aria-hidden="true"><use href="#i-search"/></svg>
       <label for="searchInput" class="sr-only">Cari APK</label>
       <input type="search" id="searchInput" placeholder="Cari APK, game, tools…" autocomplete="off" aria-label="Cari APK">
     </div>
     <nav class="header-actions" aria-label="Aksi cepat">
-      <button class="btn" id="favOnlyBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span>Favorit</span></button>
-      <button class="btn" id="historyBtn"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat</span></button>
-      <button class="btn" id="dataSaverToggle"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg><span>Hemat Data</span></button>
-      <button class="btn" id="printBtn"><svg class="icon" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak</span></button>
+      <button class="btn" id="favOnlyBtn" aria-pressed="false"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-heart"/></svg><span>Favorit</span></button>
+      <button class="btn" id="historyBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-history"/></svg><span>Riwayat</span></button>
+      <button class="btn" id="dataSaverToggle"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-gauge"/></svg><span>Hemat Data</span></button>
+      <button class="btn" id="printBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-printer"/></svg><span>Cetak</span></button>
       <button class="btn theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Aktifkan mode malam"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><span>Mode Malam</span></button>
     </nav>
   </div>
@@ -80,24 +80,24 @@
   <section class="hero">
     <div class="container">
       <p class="breadcrumb" id="breadcrumb"><a href="#" data-action="home" class="breadcrumb-home">Beranda</a></p>
-      <p class="hero-eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Katalog APK Android</p>
+      <p class="hero-eyebrow"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-shield"/></svg> Katalog APK Android</p>
       <h1>Download APK yang<br>jelas isinya, <span>tanpa ribet.</span></h1>
       <p id="heroText">Lihat versi, ukuran, rating, dan jumlah unduhan sebelum menekan tombol unduh. Setiap APK dicek dulu sebelum tampil di sini, dan kamu tidak perlu membuat akun.</p>
       <div class="hero-cta">
-        <a class="btn btn-download btn-lg" href="#appGrid"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Jelajahi APK</a>
-        <a class="btn btn-lg" href="#trending"><svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg> Lihat yang trending</a>
+        <a class="btn btn-download btn-lg" href="#appGrid"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Jelajahi APK</a>
+        <a class="btn btn-lg" href="#trending"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-flame"/></svg> Lihat yang trending</a>
       </div>
       <ul class="hero-trust">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Dicek manual sebelum tampil</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Tanpa akun, langsung unduh</li>
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Link mirror kalau link utama lambat</li>
+        <li><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg> Dicek manual sebelum tampil</li>
+        <li><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg> Tanpa akun, langsung unduh</li>
+        <li><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-check"/></svg> Link mirror kalau link utama lambat</li>
       </ul>
       <div class="stats" role="region" aria-label="Statistik situs">
-        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span><b id="statApps">0</b><span>Total APK</span></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span><b id="statDownloads">0</b><span>Total Unduhan</span></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg></span><b id="statViews">0</b><span>Total Dilihat</span></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span><b id="statCategories">0</b><span>Kategori</span></div>
-        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-heart"/></svg></span><b id="statFav">0</b><span>Favorit Saya</span></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-package"/></svg></span><b id="statApps">0</b><span>Total APK</span></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-download"/></svg></span><b id="statDownloads">0</b><span>Total Unduhan</span></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-eye"/></svg></span><b id="statViews">0</b><span>Total Dilihat</span></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-layers"/></svg></span><b id="statCategories">0</b><span>Kategori</span></div>
+        <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-heart"/></svg></span><b id="statFav">0</b><span>Favorit Saya</span></div>
       </div>
     </div>
   </section>
@@ -105,51 +105,67 @@
   <div class="container">
     <section id="trending" aria-labelledby="trendingTitle">
       <div class="section-head">
-        <span class="section-icon tone-flame" aria-hidden="true"><svg class="icon"><use href="#i-flame"/></svg></span>
+        <span class="section-icon tone-flame" aria-hidden="true"><svg class="icon" width="23" height="23"><use href="#i-flame"/></svg></span>
         <div class="section-head-text">
           <h2 id="trendingTitle">Trending hari ini</h2>
           <p class="section-sub">APK unggulan yang sedang ramai diunduh.</p>
         </div>
+        <a class="section-more" href="#appGrid">Lihat semua &rarr;</a>
       </div>
       <div class="grid" id="trendingGrid"></div>
     </section>
 
     <section aria-labelledby="popularTitle">
       <div class="section-head">
-        <span class="section-icon tone-trophy" aria-hidden="true"><svg class="icon"><use href="#i-trophy"/></svg></span>
+        <span class="section-icon tone-trophy" aria-hidden="true"><svg class="icon" width="23" height="23"><use href="#i-trophy"/></svg></span>
         <div class="section-head-text">
           <h2 id="popularTitle">Terpopuler</h2>
           <p class="section-sub">Diurutkan dari jumlah unduhan terbanyak.</p>
         </div>
+        <a class="section-more" href="#appGrid">Lihat semua &rarr;</a>
       </div>
       <div class="grid" id="popularGrid"></div>
     </section>
 
     <section aria-labelledby="newTitle">
       <div class="section-head">
-        <span class="section-icon tone-new" aria-hidden="true"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+        <span class="section-icon tone-new" aria-hidden="true"><svg class="icon" width="23" height="23"><use href="#i-sparkles"/></svg></span>
         <div class="section-head-text">
           <h2 id="newTitle">Terbaru</h2>
           <p class="section-sub">Baru masuk atau baru diperbarui versinya.</p>
         </div>
+        <a class="section-more" href="#appGrid">Lihat semua &rarr;</a>
       </div>
       <div class="grid" id="newGrid"></div>
     </section>
 
     <section aria-labelledby="visitedTitle">
       <div class="section-head">
-        <span class="section-icon tone-eye" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg></span>
+        <span class="section-icon tone-eye" aria-hidden="true"><svg class="icon" width="23" height="23"><use href="#i-eye"/></svg></span>
         <div class="section-head-text">
           <h2 id="visitedTitle">Paling banyak dikunjungi</h2>
           <p class="section-sub">Halaman detail yang paling sering dibuka pengunjung.</p>
         </div>
+        <a class="section-more" href="#appGrid">Lihat semua &rarr;</a>
       </div>
       <div class="grid" id="visitedGrid"></div>
     </section>
 
+    <section aria-labelledby="catTitle">
+      <div class="section-head">
+        <span class="section-icon tone-all" aria-hidden="true"><svg class="icon" width="23" height="23" aria-hidden="true"><use href="#i-grid"/></svg></span>
+        <div class="section-head-text">
+          <h2 id="catTitle">Jelajahi kategori</h2>
+          <p class="section-sub">Delapan kategori, ketuk satu untuk memfilter daftar di bawah.</p>
+        </div>
+        <a class="section-more" href="#appGrid">Lihat semua &rarr;</a>
+      </div>
+      <div class="cat-grid" id="categoryTiles"></div>
+    </section>
+
     <section aria-labelledby="allTitle">
       <div class="section-head">
-        <span class="section-icon tone-all" aria-hidden="true"><svg class="icon"><use href="#i-grid"/></svg></span>
+        <span class="section-icon tone-all" aria-hidden="true"><svg class="icon" width="23" height="23"><use href="#i-grid"/></svg></span>
         <div class="section-head-text">
           <h2 id="allTitle">Semua APK</h2>
           <p class="section-sub">Pilih kategori, lalu saring menurut rating dan ukuran.</p>
@@ -189,16 +205,16 @@
         <div class="toolbar-field toolbar-view">
         <span class="toolbar-label" aria-hidden="true">Tampilan</span>
         <div class="view-toggle">
-          <button class="btn active" id="gridViewBtn" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg> Grid</button>
-          <button class="btn" id="listViewBtn" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg> List</button>
+          <button class="btn active" id="gridViewBtn" aria-pressed="true"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-grid"/></svg> Grid</button>
+          <button class="btn" id="listViewBtn" aria-pressed="false"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-list"/></svg> List</button>
         </div>
         </div>
       </div>
       <p id="resultCount" role="status"></p>
       <div class="grid" id="appGrid"></div>
-      <div class="center"><button class="btn btn-primary btn-lg" id="loadMoreBtn">Muat lebih banyak <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
+      <div class="center"><button class="btn btn-primary btn-lg" id="loadMoreBtn">Muat lebih banyak <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-arrow-right"/></svg></button></div>
       <div class="compare-bar" id="compareBar" style="display:none">
-        <span class="compare-count"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg> <span id="compareCount">0 dipilih (maks 3)</span></span>
+        <span class="compare-count"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-scale"/></svg> <span id="compareCount">0 dipilih (maks 3)</span></span>
         <button class="btn btn-primary" id="compareBtn">Bandingkan APK</button>
       </div>
       <div id="favList" aria-label="Daftar favorit"></div>
@@ -209,7 +225,7 @@
 <footer>
   <div class="container footer-grid">
     <div class="footer-brand">
-      <span class="footer-logo"><span class="logo-mark" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span><strong>Kebell Download</strong></span>
+      <span class="footer-logo"><span class="logo-mark" aria-hidden="true"><svg class="icon" width="22" height="22"><use href="#i-download"/></svg></span><strong>Kebell Download</strong></span>
       <p>Katalog APK yang dicek manual sebelum tampil. Versi, ukuran, dan rating kamu lihat dulu, baru unduh.</p>
     </div>
     <div>
@@ -231,9 +247,10 @@
 <!-- Modal detail APK -->
 <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true">
   <div class="modal-box modal-detail">
-    <button class="modal-close" data-action="close-modal" aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button class="modal-close" data-action="close-modal" aria-label="Tutup"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <p class="detail-crumb" id="detailCrumb"></p>
     <div class="detail-head">
-      <div class="detail-icon" id="detailIcon"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg></div>
+      <div class="detail-icon" id="detailIcon"><svg class="icon" width="44" height="44" aria-hidden="true"><use href="#i-package"/></svg></div>
       <div class="detail-head-text">
         <h2 id="detailTitle">Detail APK</h2>
         <p id="detailMeta"></p>
@@ -254,11 +271,11 @@
       </div>
     </div>
     <div class="detail-actions">
-      <button class="btn btn-download btn-lg" id="detailDownloadBtn" data-action="download" data-id=""><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Unduh sekarang</button>
-      <button class="btn" id="detailMirrorBtn" data-action="mirror" data-id=""><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg> Mirror</button>
-      <button class="btn" id="detailFavBtn" data-action="fav" data-id=""><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg> Favorit</button>
-      <button class="btn" id="detailCopyBtn" data-action="copy" data-id=""><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg> Salin link</button>
-      <button class="btn" id="detailShareBtn" data-action="share" data-id=""><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg> Bagikan</button>
+      <button class="btn btn-download btn-lg" id="detailDownloadBtn" data-action="download" data-id=""><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Unduh sekarang</button>
+      <button class="btn" id="detailMirrorBtn" data-action="mirror" data-id=""><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-link"/></svg> Mirror</button>
+      <button class="btn" id="detailFavBtn" data-action="fav" data-id=""><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-heart"/></svg> Favorit</button>
+      <button class="btn" id="detailCopyBtn" data-action="copy" data-id=""><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-copy"/></svg> Salin link</button>
+      <button class="btn" id="detailShareBtn" data-action="share" data-id=""><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-share"/></svg> Bagikan</button>
     </div>
   </div>
 </div>
@@ -266,7 +283,7 @@
 <!-- Modal progress unduhan -->
 <div class="modal" id="downloadModal" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="modal-box modal-download">
-    <span class="modal-hero-icon" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span>
+    <span class="modal-hero-icon" aria-hidden="true"><svg class="icon" width="36" height="36"><use href="#i-download"/></svg></span>
     <h2>Menyiapkan unduhan…</h2>
     <p id="dlAppName"></p>
     <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar" id="dlBar"></div></div>
@@ -278,8 +295,8 @@
 <!-- Modal perbandingan -->
 <div class="modal" id="compareModal" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="modal-box">
-    <button class="modal-close" data-action="close-modal" aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <h2 class="modal-title"><svg class="icon" aria-hidden="true"><use href="#i-scale"/></svg> Perbandingan APK</h2>
+    <button class="modal-close" data-action="close-modal" aria-label="Tutup"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 class="modal-title"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-scale"/></svg> Perbandingan APK</h2>
     <div id="compareBody"></div>
   </div>
 </div>
@@ -287,12 +304,12 @@
 <!-- Modal riwayat -->
 <div class="modal" id="historyModal" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="modal-box">
-    <button class="modal-close" data-action="close-modal" aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
-    <h2 class="modal-title"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg> Riwayat unduhan saya</h2>
+    <button class="modal-close" data-action="close-modal" aria-label="Tutup"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <h2 class="modal-title"><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-history"/></svg> Riwayat unduhan saya</h2>
     <ul id="historyList"></ul>
     <div class="detail-actions">
-      <button class="btn" id="exportHistoryBtn"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Ekspor JSON</button>
-      <button class="btn" id="exportHistoryCsvBtn"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Ekspor CSV</button>
+      <button class="btn" id="exportHistoryBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Ekspor JSON</button>
+      <button class="btn" id="exportHistoryCsvBtn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Ekspor CSV</button>
       <button class="btn btn-danger" id="clearHistoryBtn">Hapus riwayat</button>
     </div>
   </div>
@@ -303,7 +320,7 @@
   <div class="admin-wrap">
     <div class="admin-head">
       <div class="admin-brand">
-        <span class="logo-mark" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span>
+        <span class="logo-mark" aria-hidden="true"><svg class="icon" width="24" height="24"><use href="#i-download"/></svg></span>
         <div>
           <h1>Panel Admin</h1>
           <p class="admin-brand-sub">Kebell Download</p>
@@ -312,12 +329,12 @@
       <div class="admin-head-actions">
         <button class="btn theme-toggle" id="adminThemeToggle" type="button" aria-pressed="false" aria-label="Aktifkan mode malam"><span>Mode Malam</span></button>
         <button class="btn" id="adminLogout">Keluar</button>
-        <button class="btn" id="adminClose"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg> Tutup</button>
+        <button class="btn" id="adminClose"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-x"/></svg> Tutup</button>
       </div>
     </div>
 
     <div class="login-box" id="adminLogin">
-      <span class="logo-mark login-mark" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></span>
+      <span class="logo-mark login-mark" aria-hidden="true"><svg class="icon" width="30" height="30"><use href="#i-shield"/></svg></span>
       <h2>Masuk Admin</h2>
       <p class="login-hint">Username default <code>admin</code>, password default <code>admin123</code>. Ganti password itu setelah login pertama.</p>
       <form id="loginForm">
@@ -333,23 +350,23 @@
     <div id="adminMain" style="display:none">
       <div class="admin-layout">
         <nav class="admin-nav" aria-label="Menu admin">
-          <button data-section="dashboard" class="active"><svg class="icon" aria-hidden="true"><use href="#i-dashboard"/></svg> Dashboard</button>
-          <button data-section="apps"><svg class="icon" aria-hidden="true"><use href="#i-package"/></svg> APK</button>
-          <button data-section="categories"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg> Kategori</button>
-          <button data-section="database"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg> Database</button>
-          <button data-section="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> Pengaturan</button>
-          <button data-section="logs"><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Log Aktivitas</button>
+          <button data-section="dashboard" class="active"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-dashboard"/></svg> Dashboard</button>
+          <button data-section="apps"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-package"/></svg> APK</button>
+          <button data-section="categories"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-folder"/></svg> Kategori</button>
+          <button data-section="database"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-database"/></svg> Database</button>
+          <button data-section="settings"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-settings"/></svg> Pengaturan</button>
+          <button data-section="logs"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-scroll"/></svg> Log Aktivitas</button>
         </nav>
         <div>
           <section class="admin-section" id="adminSection-dashboard">
             <div class="admin-card">
               <h3>Dashboard</h3>
               <div class="admin-kpis">
-                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-package"/></svg></span><b id="admTotalApps">0</b><span>Total APK</span></div>
-                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-download"/></svg></span><b id="admTotalDl">0</b><span>Total unduhan</span></div>
-                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-eye"/></svg></span><b id="admTotalViews">0</b><span>Total dilihat</span></div>
-                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-layers"/></svg></span><b id="admTotalCat">0</b><span>Kategori</span></div>
-                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span><b id="admActive">0</b><span>APK aktif</span></div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-package"/></svg></span><b id="admTotalApps">0</b><span>Total APK</span></div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-download"/></svg></span><b id="admTotalDl">0</b><span>Total unduhan</span></div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-eye"/></svg></span><b id="admTotalViews">0</b><span>Total dilihat</span></div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-layers"/></svg></span><b id="admTotalCat">0</b><span>Kategori</span></div>
+                <div class="stat"><span class="stat-icon" aria-hidden="true"><svg class="icon" width="20" height="20"><use href="#i-check"/></svg></span><b id="admActive">0</b><span>APK aktif</span></div>
               </div>
               <h4>Unduhan per APK</h4>
               <canvas id="admChart" width="340" height="170" aria-label="Grafik 6 APK teratas berdasarkan unduhan"></canvas>
@@ -434,18 +451,18 @@
               <div id="dbInfo"></div>
               <h4>Export</h4>
               <div class="admin-actions-row">
-                <button class="btn" id="adminExportSql"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Export SQL</button>
-                <button class="btn" id="adminExportSqlView"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg> Lihat SQL</button>
-                <button class="btn" id="adminExportJson"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Export JSON</button>
+                <button class="btn" id="adminExportSql"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Export SQL</button>
+                <button class="btn" id="adminExportSqlView"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-eye"/></svg> Lihat SQL</button>
+                <button class="btn" id="adminExportJson"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Export JSON</button>
               </div>
               <pre class="sql-preview" id="sqlPreview" style="display:none"></pre>
               <h4>Import, Backup, dan Restore</h4>
               <div class="admin-actions-row">
-                <label class="btn"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> Import JSON <input type="file" id="adminImportFile" accept=".json,application/json" hidden></label>
-                <button class="btn" id="adminBackup"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg> Backup (JSON)</button>
-                <button class="btn" id="adminBackupServer"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Backup Server (ZIP)</button>
-                <button class="btn" id="adminExportServer"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Export Server (JSON)</button>
-                <label class="btn"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Restore Backup <input type="file" id="adminRestoreFile" accept=".json,application/json" hidden></label>
+                <label class="btn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-upload"/></svg> Import JSON <input type="file" id="adminImportFile" accept=".json,application/json" hidden></label>
+                <button class="btn" id="adminBackup"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-save"/></svg> Backup (JSON)</button>
+                <button class="btn" id="adminBackupServer"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Backup Server (ZIP)</button>
+                <button class="btn" id="adminExportServer"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-download"/></svg> Export Server (JSON)</button>
+                <label class="btn"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-refresh"/></svg> Restore Backup <input type="file" id="adminRestoreFile" accept=".json,application/json" hidden></label>
                 <button class="btn btn-danger" id="adminReset">Reset ke Data Contoh</button>
               </div>
               <p><small>Export SQL menghasilkan pernyataan INSERT untuk <code>categories</code>, <code>apps</code>, dan <code>app_links</code> dari data localStorage saat ini. Import ke MySQL: <code>mysql -u root -p kebell &lt; kebell-export.sql</code> (setelah <code>database/schema.sql</code>). Skema lengkap ada di <code>database/</code> — lihat <code>database/README-database.md</code> dan <code>CPANEL.md</code>.</small></p>
@@ -460,8 +477,8 @@
                   <div class="form-field"><label for="setSiteName">Nama web</label><input id="setSiteName" maxlength="100"></div>
                   <div class="form-field"><label for="setTagline">Tagline</label><input id="setTagline" maxlength="200"></div>
                   <div class="form-field form-field-wide"><label for="setBanner">Banner pengumuman</label><input id="setBanner" maxlength="500"></div>
-                  <div class="form-field"><label for="setAccent">Warna aksen</label><input id="setAccent" type="color" value="#6366f1"></div>
-                  <div class="form-field"><label for="setAccent2">Warna aksen 2</label><input id="setAccent2" type="color" value="#8b5cf6"></div>
+                  <div class="form-field"><label for="setAccent">Warna aksen</label><input id="setAccent" type="color" value="#16a34a"></div>
+                  <div class="form-field"><label for="setAccent2">Warna aksen 2</label><input id="setAccent2" type="color" value="#22c55e"></div>
                 </div>
                 <div class="form-actions"><button class="btn btn-primary" type="submit">Simpan Pengaturan</button></div>
               </form>
@@ -494,8 +511,8 @@
 <!-- Instalasi pertama kali: bila database belum terhubung, js/app.js
      memeriksa php/api.php?action=status lalu mengarahkan ke install/
      (wizard 7 langkah). Hapus folder install/ setelah instalasi selesai. -->
-<script src="js/security.js"></script>
-<script src="js/app.js"></script>
-<script src="js/admin.js"></script>
+<script src="js/security.js?v=4.6"></script>
+<script src="js/app.js?v=4.6"></script>
+<script src="js/admin.js?v=4.6"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-# Kebell Download v4.5
+# Kebell Download v4.6
 
-Download APK aman, cepat, dan gratis. Mode malam/terang + aksen indigo-violet modern,
+Download APK aman, cepat, dan gratis. Mode malam/terang + aksen hijau modern,
 pencarian live, filter kategori, sortir, favorit, riwayat, perbandingan APK,
 dan panel admin tersembunyi yang lengkap.
 
@@ -196,7 +196,7 @@ admin PHP + token CSRF. File lama dihapus otomatis (> 7 hari / maks
 
 ## Fitur
 
-Lihat **`FEATURES.md`** — total 201 fitur bernomor, semuanya sudah
+Lihat **`FEATURES.md`** — total 253 fitur bernomor, semuanya sudah
 diimplementasikan di kode (bukan janji). Keamanan: **`SECURITY.md`**.
 
 > Server lisensi default: https://bridge.bayarkuy.web.id (kunci `license_server_url`, bisa diubah lewat env `KEBELL_LICENSE_SERVER_URL`).

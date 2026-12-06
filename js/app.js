@@ -13,7 +13,7 @@
   var VERSIONS_KEY = 'kebell_seen_versions_v1';
 
   var state = {
-    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#6366f1', accent2: '#8b5cf6' } },
+    apps: [], categories: [], site: { name: 'Kebell Download', tagline: 'Download APK Aman, Cepat, dan Gratis', announcement: '', theme: { accent: '#16a34a', accent2: '#22c55e' } },
     q: '', category: 'semua', sort: 'downloads', view: 'grid',
     minRating: 0, maxSize: 0, onlyFeatured: false, onlyNew: false, onlyFav: false,
     page: 1, perPage: 12, favorites: [], history: [], compare: [],
@@ -67,13 +67,13 @@
     grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
   };
   function icon(name, cls) {
-    return '<svg class="icon-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || ICON_PATHS.box) + '</svg>';
+    return '<svg class="icon-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || ICON_PATHS.box) + '</svg>';
   }
   var STAR_PATH = 'M12 3.6l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.4l-5.1 2.7L8 13.5 3.8 9.5l5.7-.7L12 3.6Z';
   function stars(rating) {
     var full = Math.round(Number(rating) || 0), out = '';
     for (var i = 1; i <= 5; i++) {
-      out += '<svg class="star-svg ' + (i <= full ? 'star-on' : 'star-off') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + STAR_PATH + '"/></svg>';
+      out += '<svg class="star-svg ' + (i <= full ? 'star-on' : 'star-off') + '" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="' + STAR_PATH + '"/></svg>';
     }
     return out;
   }
@@ -304,7 +304,21 @@
     mount('visitedGrid', byViews, 4);
   }
 
+  /* Ikon tiap kategori (SVG inline, bukan emoji data). */
+  var CAT_ICONS = { game: 'flame', tools: 'box', sosial: 'share', musik: 'signal', foto: 'eye', edukasi: 'info', video: 'grid', produktivitas: 'check' };
+  function renderCategoryTiles() {
+    var tiles = $('categoryTiles'); if (!tiles) return;
+    tiles.innerHTML = state.categories.map(function (c) {
+      var n = state.apps.filter(function (x) { return x.category === c.id; }).length;
+      return '<button class="cat-tile" data-category="' + esc(c.id) + '" aria-pressed="' + (state.category === c.id ? 'true' : 'false') + '">' +
+        '<span class="cat-tile-icon" aria-hidden="true">' + icon(CAT_ICONS[c.id] || 'box') + '</span>' +
+        '<span class="cat-tile-name">' + esc(c.name) + '</span>' +
+        '<span class="cat-tile-count">' + n + ' APK</span></button>';
+    }).join('');
+  }
+
   function renderCategories() {
+    renderCategoryTiles();
     var wrap = $('categoryChips'); if (!wrap) return;
     var chips = [{ id: 'semua', name: 'Semua' }].concat(state.categories);
     wrap.innerHTML = chips.map(function (c) {
@@ -340,11 +354,11 @@
   function applyTheme() {
     var r = document.documentElement.style;
     if (state.site.theme) {
-      // Aksen hijau lama dari pengaturan tersimpan dimigrasikan ke
-      // indigo-violet v4.4; warna pilihan admin selain itu dihormati.
-      var legacy = { ['#22c5' + '5e']: '#6366f1', ['#16a3' + '4a']: '#6366f1', ['#a3e6' + '35']: '#8b5cf6', ['#65a3' + '0d']: '#8b5cf6' };
+      // Aksen indigo-violet lama dari pengaturan tersimpan dimigrasikan ke
+      // hijau v4.6; warna pilihan admin selain itu dihormati.
+      var legacy = { ['#6366' + 'f1']: '#16a34a', ['#4f46' + 'e5']: '#15803d', ['#4338' + 'ca']: '#166534', ['#8b5c' + 'f6']: '#22c55e', ['#a78b' + 'fa']: '#4ade80', ['#818c' + 'f8']: '#4ade80' };
       var accent = legacy[String(state.site.theme.accent || '').toLowerCase()] || state.site.theme.accent;
-      var accent2 = legacy[String(state.site.theme.accent2 || '').toLowerCase()] || state.site.theme.accent2 || '#8b5cf6';
+      var accent2 = legacy[String(state.site.theme.accent2 || '').toLowerCase()] || state.site.theme.accent2 || '#22c55e';
       if (accent) r.setProperty('--accent', accent);
       r.setProperty('--accent2', accent2);
     }
@@ -500,6 +514,14 @@
     var modal = $('detailModal');
     modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
     var crumb = $('breadcrumb'); if (crumb) crumb.innerHTML = '<a href="#" data-action="home">Beranda</a> &rsaquo; ' + esc(app.name);
+    var crumb2 = $('detailCrumb');
+    if (crumb2) {
+      var catName = '';
+      state.categories.forEach(function (c) { if (c.id === app.category) catName = c.name; });
+      crumb2.innerHTML = '<a href="#" data-action="home">Beranda</a><span aria-hidden="true"> &rsaquo; </span>' +
+        (catName ? '<span>' + esc(catName) + '</span><span aria-hidden="true"> &rsaquo; </span>' : '') +
+        '<span aria-current="page">' + esc(app.name) + '</span>';
+    }
     renderStats(); renderList();
   }
   function closeModals() {
@@ -599,7 +621,11 @@
         return;
       }
       var chip = e.target.closest('[data-category]');
-      if (chip) { state.category = chip.getAttribute('data-category'); state.page = 1; renderCategories(); renderList(); return; }
+      if (chip) {
+        state.category = chip.getAttribute('data-category'); state.page = 1; renderCategories(); renderList();
+        if (chip.classList.contains('cat-tile')) { var g = $('appGrid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        return;
+      }
       if (e.target.classList && e.target.classList.contains('modal')) closeModals();
     });
     document.addEventListener('keydown', function (e) {

@@ -45,11 +45,11 @@
     tag: '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.6"/>'
   };
   function icon(name, cls) {
-    return '<svg class="icon-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || ICON_PATHS.box) + '</svg>';
+    return '<svg class="icon-svg' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || ICON_PATHS.box) + '</svg>';
   }
   var STAR_PATH = 'M12 3.6l2.5 5.2 5.7.7-4.2 4 1.1 5.6L12 16.4l-5.1 2.7L8 13.5 3.8 9.5l5.7-.7L12 3.6Z';
   function starSvg() {
-    return '<svg class="star-svg star-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + STAR_PATH + '"/></svg>';
+    return '<svg class="star-svg star-on" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="' + STAR_PATH + '"/></svg>';
   }
   /* Ikon APK: URL gambar jadi <img>, selain itu monogram huruf awal. */
   function appIconInner(a) {
@@ -407,7 +407,7 @@
     holder.innerHTML = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Grafik batang 6 APK teratas berdasarkan unduhan">' +
       '<title>Top 6 APK berdasarkan unduhan</title>' +
       '<defs><linearGradient id="admBarGrad" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>' +
+      '<stop offset="0%" stop-color="#4ade80"/><stop offset="100%" stop-color="#16a34a"/></linearGradient></defs>' +
       grid + bars + '</svg>';
     wrap.appendChild(holder.firstChild);
   }
@@ -488,10 +488,10 @@
     var s = $('setSiteName'); if (s) s.value = (d.site && d.site.name) || 'Kebell Download';
     var t = $('setTagline'); if (t) t.value = (d.site && d.site.tagline) || '';
     var b = $('setBanner'); if (b) b.value = (d.site && d.site.announcement) || '';
-    var legacyAccent = { ['#22c5' + '5e']: '#6366f1', ['#16a3' + '4a']: '#6366f1', ['#a3e6' + '35']: '#8b5cf6', ['#65a3' + '0d']: '#8b5cf6' };
+    var legacyAccent = { ['#6366' + 'f1']: '#16a34a', ['#4f46' + 'e5']: '#15803d', ['#8b5c' + 'f6']: '#22c55e', ['#a78b' + 'fa']: '#4ade80' };
     var theme = (d.site && d.site.theme) || {};
-    var ac = $('setAccent'); if (ac) ac.value = legacyAccent[String(theme.accent || '').toLowerCase()] || theme.accent || '#6366f1';
-    var ac2 = $('setAccent2'); if (ac2) ac2.value = legacyAccent[String(theme.accent2 || '').toLowerCase()] || theme.accent2 || '#8b5cf6';
+    var ac = $('setAccent'); if (ac) ac.value = legacyAccent[String(theme.accent || '').toLowerCase()] || theme.accent || '#16a34a';
+    var ac2 = $('setAccent2'); if (ac2) ac2.value = legacyAccent[String(theme.accent2 || '').toLowerCase()] || theme.accent2 || '#22c55e';
   }
 
   function sqlEscape(v) {
@@ -566,7 +566,7 @@
       ratingCount: existing ? existing.ratingCount : 0,
       downloads: existing ? existing.downloads : 0, views: existing ? existing.views : 0,
       description: S.cleanText(input.description, 2000), icon: S.cleanText($('appIcon').value, 20) || '',
-      gradient: existing ? existing.gradient : 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+      gradient: existing ? existing.gradient : 'linear-gradient(135deg,#16a34a,#22c55e)',
       tags: $('appTags').value.split(',').map(function (t) { return t.trim(); }).filter(Boolean),
       minAndroid: existing ? existing.minAndroid : 'Android 7.0+',
       featured: $('appFeatured').checked, isNew: $('appNew').checked, isHot: $('appHot').checked,
@@ -754,7 +754,7 @@
       d.site.tagline = S.cleanText($('setTagline').value, 200);
       d.site.announcement = S.cleanText($('setBanner').value, 500);
       var accent = $('setAccent').value, accent2 = $('setAccent2').value;
-      if (/^#[0-9a-fA-F]{6}$/.test(accent)) d.site.theme = { accent: accent, accent2: /^#[0-9a-fA-F]{6}$/.test(accent2) ? accent2 : '#8b5cf6' };
+      if (/^#[0-9a-fA-F]{6}$/.test(accent)) d.site.theme = { accent: accent, accent2: /^#[0-9a-fA-F]{6}$/.test(accent2) ? accent2 : '#22c55e' };
       setData(d);
       try { localStorage.setItem('kebell_settings_v1', JSON.stringify(d.site)); } catch (err) {}
       logActivity('pengaturan', 'Nama, tagline, tema, banner diubah');

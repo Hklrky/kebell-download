@@ -174,8 +174,8 @@ if ($action === 'list') {
         $params[':cat'] = $cat;
     }
     if ($q !== '') {
-        $where .= ' AND (a.name LIKE :q OR a.description LIKE :q OR a.developer LIKE :q)';
-        $params[':q'] = '%' . $q . '%';
+        $where .= ' AND (a.name LIKE :q1 OR a.description LIKE :q2 OR a.developer LIKE :q3)';
+        $params[':q1'] = $params[':q2'] = $params[':q3'] = '%' . $q . '%';
     }
     $sql = "SELECT a.*, c.name AS category_name, c.slug AS category_slug
             FROM apps a JOIN categories c ON c.id = a.category_id

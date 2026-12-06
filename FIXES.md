@@ -79,3 +79,43 @@ mengikuti sistem. v4.3 memakai `data-theme` pada `<html>`, skrip
 `js/theme.js` sebelum CSS untuk mencegah kedip, localStorage untuk
 pilihan pengguna, `prefers-color-scheme` sebagai default, serta
 toggle di header situs dan panel admin.
+
+## v4.6 — Ikon raksasa di live site + redesain hijau gelap
+
+### Gejala
+Di king.bayarkuy.web.id (screenshot HP): ikon SVG raksasa ~150–200px
+(cari, hati Favorit, jam Riwayat, panah logo), tombol jadi pill raksasa,
+teks banner pengumuman terpotong, label "Cari APK" terlepas dari input.
+
+### Akar masalah (terverifikasi di kode v4.5)
+v4.5 mengganti emoji menjadi 31 simbol SVG inline. Semua `<svg class="icon">`
+di `index.html` dan generator ikon JS (`js/app.js:70`, `js/admin.js:48`)
+tidak punya atribut width/height — ukuran hanya dari CSS
+`.icon{width:18px;height:18px}`. `.htaccess` memberi cache CSS/JS 7 hari,
+dan upload sebelumnya terbukti bisa parsial (theme.js sempat 404 di live).
+Bila browser/HP memegang CSS lama (era emoji, tanpa aturan `.icon`)
+sementara HTML sudah v4.5, SVG tanpa atribut ukuran jatuh ke ukuran
+bawaan 300x150 — persis yang terlihat di screenshot.
+
+### Perbaikan
+- Atribut `width`+`height` eksplisit di semua `<svg class="icon">`
+  (63 di index.html + 1 icon-defs 0x0), generator `icon()`/`stars()` JS,
+  dan 24 SVG installer.
+- Penahan CSS `svg:not([width]):not(.chart-svg):not(.spark-svg)` 18px.
+- Cache-busting `?v=4.6` di 5 referensi aset; aturan cache `.htaccess`
+  tidak diubah.
+- Banner: `line-height: 1.5`, tanpa tinggi tetap / pemotong.
+- Bonus v4.6: tema gelap elegan/hijau sebagai utama (terang tetap ada),
+  migrasi aksen indigo→hijau dibalik di app.js/admin.js, ubin kategori,
+  breadcrumb modal detail, grid kartu 2 kolom di HP, installer gelap
+  seirama (logika backend tidak berubah — diff hanya CSS + pill + ukuran SVG).
+
+Upload v4.6: timpa semua file KECUALI `php/config.php`, `install.lock`,
+`php/installed.lock`; lalu hard refresh sekali (Ctrl+Shift+R / di HP:
+tutup tab lalu buka ulang) supaya CSS `?v=4.6` terambil.
+
+### Bonus: pencarian server sempat HY093
+`php/api.php` memakai `:q` tiga kali dalam satu statement pencarian
+(nama/deskripsi/developer) padahal PDO native (`EMULATE_PREPARES=false`).
+Kini `:q1`/`:q2`/`:q3` dengan tiga binding — query daftar dan query hitung
+diperbaiki sekaligus.
